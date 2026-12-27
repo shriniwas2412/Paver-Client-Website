@@ -1,8 +1,8 @@
 # What we need from Satyam Pavers
 
-The site is built so these sections stay **hidden until real details are filled in**. Nothing is invented. When the client sends any of the items below, fill in the matching setting near the top of `tools/build.py` ("trust facts") and run `python3 tools/build.py`.
+The site is built so these sections stay **hidden until real details are filled in**. Nothing is invented. When the client sends any of the items below, fill in the matching setting in `tools/sitegen/config.py` ("trust facts") and run `python3 tools/build.py`.
 
-| Ask the client for | Setting in `tools/build.py` | Where it shows up |
+| Ask the client for | Setting in `tools/sitegen/config.py` | Where it shows up |
 |---|---|---|
 | Office and factory opening hours | `HOURS` | Footer, plus `openingHoursSpecification` in the LocalBusiness schema (Google Maps and search results) |
 | Year the business started | `YEARS` | Footer ("Making paver blocks since …") and `foundingDate` in the schema |
@@ -12,8 +12,10 @@ The site is built so these sections stay **hidden until real details are filled 
 | Google review link (GBP → "Ask for reviews") | `GBP_REVIEW_URL` | A "Review us on Google" link under the reviews |
 | Google reviews, copied word for word, with the reviewer's name and area | `REVIEWS` | Home page and Bhopal page (English and Hindi) |
 | 5–10 finished sites: photo, site name, area of Bhopal, block used, sq ft, year | `PROJECTS` (put the photos in `assets/img/projects/`) | A new `/projects/` page, a home-page strip and a sitemap entry |
-| GA4 or Microsoft Clarity ID | `ANALYTICS` | Loads tracking. Call, WhatsApp, enquiry and call-back clicks are already reported as events |
-| Custom domain (e.g. satyampavers.in) | `SITE_URL` | Every canonical, sitemap and schema URL |
+| GA4 or Microsoft Clarity ID | `ANALYTICS` | Loads tracking. WhatsApp clicks and enquiries are already reported as events |
+| Google Search Console and Bing Webmaster verification codes ("HTML tag" / "Meta tag" method: paste only the `content` value) | `VERIFY` | A verification meta tag on every page, so the owner can prove the site is theirs and submit `sitemap.xml` |
+| Custom domain (e.g. satyampavers.in) | `DOMAIN` | Every canonical, sitemap and schema URL, plus the `CNAME` file |
+| Outer size in mm of one zig-zag, one I-shape, one hexagon and one cosmic block (a tape measure is enough) | `size` in `PRODUCTS`, `tools/sitegen/products.py` | Product pages, spec sheets and the size guide, which now say the size depends on the mould |
 
 Example values:
 

@@ -6,3 +6,6 @@ reference/
 node_modules/
 tests/test-results/
 tests/playwright-report/
+__pycache__/
+# original photos and videos, too large for the repository; edited copies go in assets/img/
+Paver-Photos-Some/

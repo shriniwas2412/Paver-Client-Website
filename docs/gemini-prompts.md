@@ -37,10 +37,10 @@ Then run `python3 tools/build.py`.
 - If Gemini changes the shape, reply: *"Keep the block exactly as in my photo — same outline and texture. Only change the background and lighting."*
 - If it adds text or extra objects, reply: *"Remove everything except the block."*
 - Download the full-size image (not a screenshot).
-- Raw photos are never published; the generated image is labelled "Product image" on the site.
+- Raw photos are never published; the generated image is labelled "Illustration" and "computer-generated picture" on the site.
 
 ## Better results: "laid on site" prompts (use these instead)
-Single-block catalogue shots tend to look fake. Gemini is far better at **blocks already laid at a real site**, and these sell better too (it's what Basant Betons does). Attach the reference photo and paste:
+Single-block catalogue shots tend to look fake. Gemini is far better at **blocks already laid at a real site**, and these sell better too. Attach the reference photo and paste:
 
 > Photorealistic photo of a newly paved [AREA] in Bhopal, India, laid with [COLOUR] [BLOCK NAME] concrete paver blocks exactly like the block in the reference photo — same shape, joints and surface texture. Eye-level view, late-afternoon sun, crisp joints filled with sand, clean concrete kerb edge, a little greenery. No people, no text, no logos, no watermark. Landscape 16:10, high detail.
 

@@ -32,20 +32,29 @@ for (const p of paths) {
   });
 }
 
-test("every internal link resolves", async ({ page, request }) => {
-  const seen = new Set();
-  for (const p of paths) {
-    await page.goto(p);
-    const hrefs = await page.locator("a[href]").evaluateAll(as => as.map(a => a.href));
-    for (const h of hrefs) {
-      const u = new URL(h);
-      if (u.origin === new URL(page.url()).origin) seen.add(u.pathname);
-    }
-  }
-  const broken = [];
-  for (const pathname of seen) {
+test("every internal link resolves", async ({ page, request, baseURL }) => {
+  const origin = new URL(baseURL).origin, seen = new Set(), broken = [];
+  const add = (href, from) => { const u = new URL(href, from); if (u.origin === origin) seen.add(u.pathname); };
+  const inBatches = async (list, fn) => { for (let i = 0; i < list.length; i += 8) await Promise.all(list.slice(i, i + 8).map(fn)); };
+  await page.goto("");   // the home page also adds links with JavaScript, so that one is read in the browser
+  for (const h of await page.locator("a[href]").evaluateAll(as => as.map(a => a.href))) add(h, baseURL);
+  await inBatches(paths, async p => {
+    const html = await (await request.get(p)).text();
+    for (const m of html.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) add(m[1].replace(/&amp;/g, "&"), baseURL + p);
+  });
+  expect(seen.size).toBeGreaterThan(100);
+  await inBatches([...seen], async pathname => {
     const r = await request.get(pathname);
     if (r.status() !== 200) broken.push(`${pathname} → ${r.status()}`);
-  }
+  });
   expect(broken).toEqual([]);
+});
+
+test("IndexNow key file is served and matches its name", async ({ request }) => {
+  const fs = require("fs"), path = require("path");
+  const key = fs.readdirSync(path.join(__dirname, "..", "..")).find(f => /^[0-9a-f]{32}\.txt$/.test(f));
+  expect(key, "build writes <INDEXNOW_KEY>.txt at the site root").toBeTruthy();
+  const r = await request.get(key);
+  expect(r.status()).toBe(200);
+  expect((await r.text()).trim()).toBe(key.replace(".txt", ""));
 });

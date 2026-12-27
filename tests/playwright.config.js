@@ -1,7 +1,7 @@
 // Serves the built site from the repo root and runs the checks in e2e/.
 // Run: cd tests && npm install && npx playwright install chromium && npm test
 const { defineConfig, devices } = require("@playwright/test");
-const PORT = 8765;
+const PORT = Number(process.env.PW_PORT || 8765);
 module.exports = defineConfig({
   testDir: "e2e",
   timeout: 60_000,

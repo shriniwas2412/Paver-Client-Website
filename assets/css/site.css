@@ -11,20 +11,25 @@
   --laterite-ink:#8F3420;
   --marigold:#D99A22;    /* highlight, used sparingly */
   --leaf:#167A40;        /* WhatsApp action (AA with white and on the page) */
+  --leaf-ink:#167A40;    /* green used as text on the page background */
   --on-accent:#fff; --r:8px;
   --hero:#151412; --hero-ink:#F1EDE5; --hero-muted:#B9B2A4; --hero-line:#3A3631;
   --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
   --serif:"Fraunces",Georgia,"Noto Serif Devanagari","Noto Sans Devanagari",serif;   /* headlines */
-  --body:"Mukta","Noto Sans Devanagari",system-ui,sans-serif;
+  --hindi:"Mukta","Noto Sans Devanagari",system-ui,sans-serif;
+  /* English body text uses the system face; Mukta is loaded only for Hindi (tools/sitegen/shell.py font_links) */
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   color-scheme:light;
 }
+html[lang="hi"]{--body:var(--hindi)}
+:not(html)[lang="hi"]{font-family:var(--hindi)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#131211; --surface:#1B1A18; --soft:#24221F; --ink:#EEEAE2; --muted:#A49E92; --line:#33302B;
-  --laterite:#E0694C; --laterite-ink:#EC8468; --marigold:#EDB548; --leaf:#1F7F45; --on-accent:#1B1A18; color-scheme:dark}}
+  --laterite:#E0694C; --laterite-ink:#EC8468; --marigold:#EDB548; --leaf:#1F7F45; --leaf-ink:#4CC27F; --on-accent:#1B1A18; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#131211; --surface:#1B1A18; --soft:#24221F; --ink:#EEEAE2; --muted:#A49E92; --line:#33302B;
-  --laterite:#E0694C; --laterite-ink:#EC8468; --marigold:#EDB548; --leaf:#1F7F45; --on-accent:#1B1A18; color-scheme:dark}
+  --laterite:#E0694C; --laterite-ink:#EC8468; --marigold:#EDB548; --leaf:#1F7F45; --leaf-ink:#4CC27F; --on-accent:#1B1A18; color-scheme:dark}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -70,7 +75,7 @@ button{font:inherit;color:inherit}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
 .brand b{font-family:var(--display);font-size:1.5rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .brand small{display:block;font-size:.64rem;letter-spacing:.22em;color:var(--hero-muted);font-family:var(--display);text-transform:uppercase;margin-top:-4px}
-nav.menu{display:flex;gap:22px;margin-left:auto}
+nav.menu{display:flex;gap:18px;margin-left:auto;align-items:center}
 nav.menu a{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:.86rem;text-decoration:none;color:var(--hero-muted)}
 nav.menu a:hover{color:var(--hero-ink)}
 .tools{display:flex;gap:8px;align-items:center}
@@ -169,7 +174,7 @@ body[data-mode="architect"] .for-home, body[data-mode="architect"] .for-builder{
 .p h3{font-size:1.8rem}
 .p .sub{color:var(--muted);font-size:.95rem;margin-top:-8px}
 .p .actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.ask{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:.88rem;color:var(--leaf);text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.ask{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:.88rem;color:var(--leaf-ink);text-decoration:none;display:inline-flex;gap:6px;align-items:center}
 .ask svg{width:16px;height:16px}
 .cmp{margin-left:auto;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;padding:5px 10px;cursor:pointer;font-size:.86rem}
 .cmp[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -303,7 +308,7 @@ table.spec tbody th{font-weight:500;color:var(--muted)}
 .phone .copy{background:transparent;color:inherit;border:1px solid currentColor;padding:8px 12px;cursor:pointer;font-size:.9rem}
 footer{padding-block:48px 120px;font-size:.92rem;color:var(--muted)}
 footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}
-footer h4{font-weight:600;letter-spacing:.14em;font-size:.85rem;color:var(--ink);margin:0 0 10px}
+footer h2{font-weight:600;letter-spacing:.14em;font-size:.85rem;color:var(--ink);margin:0 0 10px}
 footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 footer a{text-decoration:none}
 .legal{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);font-size:.84rem;grid-column:1/-1}
@@ -314,7 +319,7 @@ footer a{text-decoration:none}
 .mbar{display:none}
 @media (max-width:760px){
   .float-wa{display:none}
-  .mbar{display:grid;grid-template-columns:1fr 1fr 1.3fr;position:fixed;z-index:44;left:0;right:0;bottom:0;background:var(--hero);border-top:1px solid var(--hero-line);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .mbar{display:grid;grid-template-columns:1fr 1fr;position:fixed;z-index:44;left:0;right:0;bottom:0;background:var(--hero);border-top:1px solid var(--hero-line);padding-bottom:env(safe-area-inset-bottom,0px)}
   .mbar a{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 8px;color:var(--hero-ink);text-decoration:none;font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:.9rem;border-left:1px solid var(--hero-line)}
   .mbar a:first-child{border-left:0}
   .mbar a.go{background:var(--leaf);color:#fff}
@@ -471,7 +476,7 @@ dialog.sheet[open]{display:flex}
     dialog.detail[open],dialog.compare[open]{animation:sheetUp .3s cubic-bezier(.2,.7,.2,1)}
     @keyframes sheetUp{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
   }
-  .mbar{grid-template-columns:1fr 1.25fr 1fr}
+  .mbar{grid-template-columns:1fr 1fr}
   .mbar a{min-height:56px;padding-inline:4px;letter-spacing:.06em;white-space:nowrap}
 }
 @media (max-width:370px){
@@ -544,7 +549,7 @@ footer li b{color:var(--ink);font-weight:600}
 .app{position:relative;display:block;overflow:hidden;border-radius:var(--r);color:#F6F3EC;text-decoration:none;min-height:340px;background:var(--hero);isolation:isolate}
 .app{grid-column:span 6}
 .app img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-.app::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,13,12,0) 30%,rgba(14,13,12,.82) 100%)}
+.app::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,13,12,.04) 0%,rgba(14,13,12,.58) 48%,rgba(14,13,12,.9) 100%)}
 .app-body{position:absolute;left:0;right:0;bottom:0;padding:24px}
 .app .label{color:#E9C27A}
 .app h3{font-family:var(--serif);text-transform:none;letter-spacing:-.01em;font-weight:500;font-size:clamp(1.5rem,2.4vw,2rem);margin-top:6px}
@@ -569,7 +574,7 @@ footer li b{color:var(--ink);font-weight:600}
 .p .tag{font-family:var(--body);font-size:.78rem;font-weight:600;background:rgba(255,255,255,.9);color:#1B1A18;border-radius:4px}
 .p .kind,.p .kind.real{background:rgba(21,20,18,.66);color:#F1EDE5;border-radius:4px;font-size:.68rem}
 footer{background:var(--hero);color:var(--hero-muted);padding-block:64px 40px}
-footer h4,footer li b,.foot-brand{color:var(--hero-ink)}
+footer h2,footer li b,.foot-brand{color:var(--hero-ink)}
 footer a{color:var(--hero-ink)}
 footer a:hover{color:var(--marigold)}
 footer .legal{border-color:var(--hero-line);color:var(--hero-muted)}
@@ -583,6 +588,7 @@ footer .legal{border-color:var(--hero-line);color:var(--hero-muted)}
 .scene{max-width:720px}
 .scene img{aspect-ratio:4/3}
 .pgs{grid-template-columns:repeat(auto-fill,minmax(180px,220px))}
+@media (max-width:640px){.pgs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .sectors{padding-top:0}
 .sector-grid{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -637,9 +643,6 @@ main h2{font-family:var(--serif);text-transform:none;letter-spacing:-.015em;font
 
 /* ---------- enquiry fallback, call-back form, reviews, projects ---------- */
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.cb-row{display:flex;gap:10px;flex-wrap:wrap}
-.cb-row label{flex:1 1 180px}
-.cb-row .btn{flex:0 0 auto}
 .enq-done{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}
 .enq-done[hidden]{display:none}
 .enq-done:focus{outline:2px solid var(--laterite);outline-offset:4px}
@@ -654,3 +657,77 @@ main h2{font-family:var(--serif);text-transform:none;letter-spacing:-.015em;font
 .project{background:var(--surface);border:1px solid var(--line);overflow:hidden}
 .project img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
 .project-body{padding:16px;display:grid;gap:6px}
+
+/* ---------- accessibility pass (A7) ---------- */
+/* focus ring: marigold is below 3:1 on the light page, so light mode uses a deep laterite ring.
+   Dark surfaces (hero, header, footer, dark theme) keep marigold. */
+:root{--focus:#8F3420}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--focus:#EDB548}}
+:root[data-theme="dark"]{--focus:#EDB548}
+:focus-visible,.ba:focus-within,.app:focus-visible,.enq-done:focus{outline-color:var(--focus)}
+.top :focus-visible,.hero :focus-visible,.stage-ui :focus-visible,footer :focus-visible,dialog.sheet :focus-visible{outline-color:#EDB548}
+.top,.hero{--focus:#EDB548}
+/* 44px minimum targets for primary controls at every width */
+.icon-btn{width:44px;height:44px;flex:none}
+.top .btn{min-height:44px}
+nav.menu a{display:inline-flex;align-items:center;min-height:44px}
+.brand{min-height:44px}
+.seg button,.chip,.filters button,.repave button,.stage-ui .seg button{min-height:44px}
+.link,.ask,.cmp,.copy-btn{display:inline-flex;align-items:center;min-height:44px}
+.link{padding-block:10px 4px}
+/* links inside running text stay inline (WCAG 2.5.8 exempts them): a 44px flex box would open up the line spacing and drop the underline below the word */
+p .link,li .link,td .link,.answer .link{display:inline;min-height:0;padding-block:0 2px}
+.form select,.q select,.form input:not([type=checkbox]):not([type=radio]),.q input:not([type=checkbox]):not([type=radio]){min-height:44px}
+.dot.sm{position:relative}
+.dot.sm::after{content:"";position:absolute;inset:-12px}
+@media (max-width:760px){
+  .p .dots .dot.sm::after{inset:-11px}
+  footer li a,.crumbs a{display:inline-flex;align-items:center;min-height:44px}
+  .crumbs a{border-bottom:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+  footer ul{gap:0}
+  .crumbs{margin-bottom:10px}
+}
+
+/* ---------- A15: navigation ---------- */
+nav.menu a,.menu-more summary{letter-spacing:.09em}
+.menu-more{position:relative}
+.menu-more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;min-height:44px;font-family:var(--display);font-weight:600;text-transform:uppercase;font-size:.86rem;color:var(--hero-muted)}
+.menu-more summary::-webkit-details-marker{display:none}
+.menu-more summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
+.menu-more[open] summary::after{transform:rotate(225deg)}
+.menu-more summary:hover,.menu-more[open] summary{color:var(--hero-ink)}
+.menu-pop{position:absolute;right:0;top:100%;min-width:230px;display:grid;padding:6px;background:var(--hero);border:1px solid var(--hero-line);box-shadow:0 12px 28px rgba(0,0,0,.35);z-index:50}
+.menu-pop a{padding:0 12px;white-space:nowrap}
+.menu-pop a:hover,.menu-pop a:focus-visible{background:var(--hero-line)}
+.sheet-sub{margin-top:-8px}
+.sheet-sub a{font-size:1.05rem;min-height:44px;padding:8px 0;letter-spacing:.08em;color:var(--muted)}
+footer h2 a{color:inherit}
+footer .hi-links{line-height:1.2;margin:0;max-width:30em}
+footer .hi-links a{display:inline-block;padding:11px 0}
+footer .wrap{grid-template-columns:1.1fr 1fr 1fr 1.3fr}
+@media (max-width:1060px){footer .wrap{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+  footer .wrap{grid-template-columns:1fr}
+  footer ul.cols2{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:start}
+  .col-note{display:none}
+}
+
+/* ---------- design review 2026-11: tap targets, footer rhythm, Hindi header CTA ---------- */
+footer h2 a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+footer h2:has(> a){margin-bottom:0}
+footer li a{min-width:44px;justify-content:flex-start}
+footer .hi-links a{padding:14px 2px;min-width:44px;text-align:center}
+.crumbs a{min-width:44px;justify-content:center}
+.seg button{min-width:44px}
+.top .btn{white-space:nowrap;line-height:1.15}
+@media (max-width:760px){
+  footer li a{padding-block:9px;line-height:1.35}
+  footer ul.cols2{row-gap:0}
+}
+@media (max-width:420px){
+  .top .wrap{gap:6px}
+  .top .btn{padding-inline:11px;font-size:.82rem}
+  .brand b{font-size:1.1rem}
+}
+
+.nb{white-space:nowrap}

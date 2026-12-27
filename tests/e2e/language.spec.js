@@ -20,8 +20,8 @@ test("Hindi product page pairs with the English one", async ({ page }) => {
 });
 
 test("page without a Hindi twin translates labels in place", async ({ page }) => {
-  await page.goto("contact/");
+  await page.goto("about/");
   await page.locator("#langBtn").click();
-  await expect(page).toHaveURL(/\/contact\/$/);
+  await expect(page).toHaveURL(/\/about\/$/);
   await expect(page.locator('nav.menu a[data-i18n="nav.products"]')).toHaveText("उत्पाद");
 });

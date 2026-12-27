@@ -3,8 +3,9 @@ const { test, expect } = require("@playwright/test");
 
 const cases = [
   { label: "Rectangular 200×100 mm", l: 20, w: 10, u: "ft", sqm: 200 * 0.0929, perSqm: 50 },
-  { label: "Zig-Zag (Uni) interlocking", l: 20, w: 30, u: "ft", sqm: 600 * 0.0929, perSqm: 40 },
-  { label: "I-Shape (Behaton)", l: 10, w: 5, u: "m", sqm: 50, perSqm: 39 },
+  { label: "Zig-Zag (Uni) interlocking", l: 20, w: 30, u: "ft", sqm: 600 * 0.0929, perSqm: 30 },
+  { label: "I-Shape (Behaton)", l: 10, w: 5, u: "m", sqm: 50, perSqm: 28 },
+  { label: "Cosmic interlocking", l: 10, w: 10, u: "ft", sqm: 100 * 0.0929, perSqm: 20 },
 ];
 for (const c of cases) {
   test(`calculator: ${c.label} ${c.l}×${c.w} ${c.u}`, async ({ page }) => {
