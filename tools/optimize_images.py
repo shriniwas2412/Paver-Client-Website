@@ -1,9 +1,10 @@
 #!/usr/bin/env python3 -I
 """Re-encode site images (A4). Originals live in reference/img-originals/ (gitignored, never published).
 
-laid/<id>-<colour>.webp  -> 800w (<= 90 KB) plus laid/<id>-<colour>-400.webp (<= 35 KB)
+laid/<id>-<colour>.webp  -> the 800x1000 product pictures (made in the 3D scene) stay as they are; this makes their small copies,
+                            <name>-400.webp (<= 35 KB) and <name>-600.webp (<= 62 KB), when they are missing or older
 other folders            -> re-encoded in place, capped at 1200 px wide, size-targeted to <= 100 KB
-og-default.jpg           -> 1200x630 JPEG from the hero scene
+Not touched: real/ (edited copies of our own photos), build/ (the scroll scene), og-default.jpg and og-hindi.jpg (share pictures).
 Run from the repo root:  python3 -I tools/optimize_images.py
 """
 import os, shutil, subprocess, sys, tempfile
@@ -32,21 +33,14 @@ def source(folder, f):
     return Image.open(keep).convert("RGB")
 
 def main():
-    for f in sorted(os.listdir(os.path.join(IMG, "laid"))):
-        if not f.endswith(".webp") or f.endswith("-400.webp"): continue
-        im = source("laid", f)
-        keep = os.path.join(ORIG, "laid", f)
-        if os.path.getsize(keep) <= 90 * 1000 and im.width <= 800:
-            # Already small (e.g. curved-*): size-targeting would inflate it, so keep the original bytes
-            # and encode the 400w copy at a fixed quality instead of up to the 35 KB ceiling.
-            shutil.copy2(keep, os.path.join(IMG, "laid", f)); a = os.path.getsize(keep)
-            small = im.resize((400, round(im.height * 400 / im.width)), Image.LANCZOS)
-            out = os.path.join(IMG, "laid", f[:-5] + "-400.webp")
-            small.save(out, "WEBP", quality=80, method=6); b = os.path.getsize(out)
-        else:
-            a = enc(im, 800, 90, os.path.join(IMG, "laid", f))
-            b = enc(im, 400, 35, os.path.join(IMG, "laid", f[:-5] + "-400.webp"))
-        print(f, a // 1024, b // 1024)
+    laid = os.path.join(IMG, "laid")
+    for f in sorted(os.listdir(laid)):
+        if not f.endswith(".webp") or f.endswith(("-400.webp", "-600.webp")): continue
+        big = os.path.join(laid, f)
+        for w, limit in ((400, 35), (600, 62)):
+            out = big[:-5] + f"-{w}.webp"
+            if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(big): continue
+            print(f, w, enc(Image.open(big).convert("RGB"), w, limit, out) // 1024)
     for folder in ("onsite", "stock", "generated", "scenes"):
         for f in sorted(os.listdir(os.path.join(IMG, folder))):
             if not f.endswith(".webp"): continue
@@ -54,10 +48,5 @@ def main():
             if os.path.getsize(cur) <= 100 * 1000 and not os.path.exists(os.path.join(ORIG, folder, f)): continue
             im = source(folder, f)
             print(folder, f, enc(im, 1200, 100, cur, q_start=80, q_min=50) // 1024)
-    hero = source("scenes", "hero.webp")
-    w, h = hero.size; nh = round(w * 630 / 1200)
-    top = max(0, (h - nh) // 2)
-    og = hero.crop((0, top, w, top + nh)).resize((1200, 630), Image.LANCZOS)
-    og.save(os.path.join(IMG, "og-default.jpg"), "JPEG", quality=82, optimize=True, progressive=True)
 
 if __name__ == "__main__": sys.exit(main())

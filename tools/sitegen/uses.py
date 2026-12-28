@@ -1,9 +1,11 @@
 """Pavers-by-use pages: USES and build_use."""
+import re
 from .config import AREAS, SITE_URL
-from .util import e, write
-from .products import img_label, P
+from .util import e, WA_HELLO, write
+from .products import img_label
 from .schema import crumbs, faq_schema, ld, ORG_ID, org_schema
-from .shell import ask_card, card, enquiry_form, faq_html, footer, head, header
+from .shell import ask_card, closing, enquiry_form, faq_html, footer, head, header
+from .cards import ask_tile, grid, guide_card, layers, next_uses, notes, pick_rows, use_card
 
 # ---------- pages by use (what will drive on the floor) ----------
 # Build-up numbers match the home-page load guide (assets/js/site.js LOADS): block + 30 mm sand + compacted stone sub-base.
@@ -13,7 +15,7 @@ USES = [
        desc="Which paver block for a home driveway: 60 or 80 mm, zig-zag or rectangular in herringbone, how deep to dig and how many blocks you need.",
        label="Homeowners · cars and SUVs", img="onsite/zigzag", img_alt="Illustration of zig-zag paver blocks laid on a driveway",
        answer="For a home driveway, use 60 mm interlocking blocks if a car parks there now and then, and 80 mm for daily cars and SUVs. Zig-zag (uni) blocks, or rectangular blocks laid in herringbone, hold best under turning wheels. Dig about 300 mm, build a 200 mm compacted stone base with 30 mm of sand on top, and fix kerb stones along the open edges.",
-       build=dict(mm="60 / 80 mm", grade="M35–M40", base="150–200 mm", dig="240–310 mm"),
+       build=dict(mm="60 / 80 mm", grade="M30–M40", base="200 mm", dig="290–310 mm"),
        picks=[("zigzag", "60 or 80 mm. Locks on every side; a common choice for driveways."), ("rectangular", "80 mm in herringbone. A classic look that takes turning cars."),
               ("combo5", "60 or 80 mm. A random, stone-like look for villas and farmhouses."), ("curved", "Kerb stones along the open edges stop blocks spreading.")],
        body=[("Pattern", "Lay rectangular blocks in herringbone (at 45° or 90°) on a driveway: the zig-zag joints spread the push from turning and braking wheels. Avoid stack bond, where long straight joints let blocks creep."),
@@ -27,11 +29,11 @@ USES = [
        title="Parking Paver Blocks in Bhopal | Car Park Paving — Satyam Pavers",
        desc="Paver blocks for car parks at shops, hospitals, offices and societies: 80 or 100 mm zig-zag and I-shape blocks, bay marking, base depth and block count.",
        label="Shops, hospitals, offices, societies", img="stock/zigzag-parking", img_alt="Zig-zag pavers in a parking bay",
-       answer="For a car park, use 80 mm zig-zag (uni) or I-shape (Behaton) interlocking blocks on a 200 mm compacted stone base. Where buses, trucks or delivery vans come in, step up to 100 mm. Mark bays and walkways in a contrasting colour of block instead of paint, so the markings do not wear off the surface.",
+       answer="For a car park, use 80 mm zig-zag (uni) or I-shape (Behaton) interlocking blocks on a 200 mm compacted stone base. Where buses, trucks or delivery vans come in, step up to 100 mm. Mark bays and walkways in a contrasting colour of block instead of paint, so there are no lines to repaint.",
        build=dict(mm="80 / 100 mm", grade="M35–M50", base="200–250 mm", dig="310–380 mm"),
        picks=[("zigzag", "80 mm for cars, 100 mm where vans and trucks come in."), ("ishape", "80 or 100 mm. Spreads wheel loads; a common choice for large car parks."),
               ("rectangular", "80 mm in herringbone for smaller parking courts."), ("curved", "Kerbs round islands, medians and the paved edge.")],
-       body=[("Mark bays in block, not paint", "Lay bay lines, arrows and walkways in yellow or red blocks against a grey field. The colour runs right through each block, so the markings last as long as the floor."),
+       body=[("Mark bays in block, not paint", "Lay bay lines, arrows and walkways in yellow or red blocks against a grey field. The colour is in the concrete of the block, so the markings do not peel off and there are no lines to repaint."),
              ("Drainage", "Give the car park a fall of about 1 in 60 towards drains. A car park that holds water loses its joint sand first, and the blocks start to rock."),
              ("Repairs without patches", "When a cable or drain line under the car park needs work, lift the blocks, fix it and lay the same blocks back. There is no patch of new concrete to show where you dug.")],
        faqs=[("Which thickness is right for a car park?", "80 mm for cars and SUVs. 100 mm if buses, delivery trucks or water tankers use it, even now and then."),
@@ -43,14 +45,14 @@ USES = [
        desc="Paver blocks for housing-society and colony internal roads and footpaths: 80 mm I-shape and zig-zag, kerb stones, base depth, and phased supply for builders.",
        label="Builders · housing societies · colonies", img="onsite/society-road", img_alt="Illustration of a society road paved with grey zig-zag pavers and red bands",
        answer="For colony and society internal roads, use 80 mm I-shape (Behaton) or zig-zag interlocking blocks on a 200–250 mm compacted stone base, with kerb stones on both edges. Footpaths beside the road can be 60 mm. Builders can ask for supply phase by phase.",
-       build=dict(mm="80 mm (roads) · 60 mm (footpaths)", grade="M35–M40", base="200–250 mm", dig="310–360 mm"),
-       picks=[("ishape", "80 mm. Locks on four sides and spreads wheel loads along the road."), ("zigzag", "80 mm. The other common choice for colony roads; resists braking wheels."),
+       build=dict(mm="80 mm (roads) · 60 mm (footpaths)", grade="M30–M40", base="200–250 mm", dig="310–360 mm"),
+       picks=[("ishape", "80 mm. Locks into four neighbouring blocks and spreads wheel loads along the road."), ("zigzag", "80 mm. The other common choice for colony roads; resists braking wheels."),
               ("rectangular", "60 mm for footpaths, laid in running bond."), ("curved", "Kerb stones on both edges of every road; curved kerbs at corners.")],
        body=[("Kerbs first", "Set kerb stones on a concrete bed along both edges before any block is laid. Without them the blocks slowly spread sideways under wheels and the road opens up at the edges."),
              ("Bands at gates and junctions", "A band of red or yellow blocks across the road at gates, speed breakers and junctions slows traffic and marks crossings without paint."),
              ("Services under the road", "Water, sewer and cable lines under a paver road can be reached by lifting the blocks and laying the same ones back. With a concrete road the cut stays visible for good."),
              ("Phased supply for builders", "Send your total quantity and phase plan. We confirm what we can supply for each phase, and when. Shades vary a little between batches, so order the blocks for one road or court together.")],
-       faqs=[("Which paver block is best for a society road?", "80 mm I-shape (Behaton) or zig-zag (uni) interlocking blocks. Both lock on all sides and spread car loads. Use 100 mm where buses, school vans or construction trucks run daily."),
+       faqs=[("Which paver block is best for a society road?", "80 mm I-shape (Behaton) or zig-zag (uni) interlocking blocks. Both lock into the blocks around them and spread car loads. Use 100 mm where buses, school vans or construction trucks run daily."),
              ("Why do I need kerb stones?", "Kerbs hold the edge of the paving. Without them the outer blocks move outwards under wheels and the joints open up across the road."),
              ("Can we get the whole colony in one shade?", "Expect a close match, not an exact one, because pigmented concrete varies a little between batches. Tell us the total quantity at the start, order the blocks for each road together, and mix blocks from several pallets as they are laid."),
              ("Do you give a supply plan for builders?", "Yes. Send the road and footpath areas and your phase dates, and we work out the block counts and kerb lengths and confirm what we can supply and when.")]),
@@ -158,13 +160,13 @@ USES = [
               ("curved", "Kerbs along roads, round turf edges and planters.")],
        body=[("Event-day loads", "A sports complex is quiet for most of the week and then takes thousands of people, dozens of coaches and a few heavy trucks in one evening. Pave for the event day, not the quiet day. Coach parking, the service road behind the stands and the route the fire tender takes need 100 mm blocks, grade M40–M50, on a 250 mm base; ordinary car parks need 80 mm."),
              ("Concourses where crowds gather", "Concourses round the stands carry only people, but very many of them at once, and sometimes a small service vehicle. 60 mm blocks work where vehicles never come; use 80 mm on any concourse that a food-stall van, cleaning machine or ambulance will cross. Rectangular blocks in herringbone or I-shape blocks give a uniform, hard-wearing surface."),
-             ("Gates, queues and colour coding", "Large venues guide crowds by colour. Lay bands of red or yellow blocks to mark gate approaches, queue lines, ticket counters and emergency routes. Because the colour runs through the block, the markings do not wear off the surface like paint."),
+             ("Gates, queues and colour coding", "Large venues guide crowds by colour. Lay bands of red or yellow blocks to mark gate approaches, queue lines, ticket counters and emergency routes. Because the colour is in the concrete of the block, the markings do not peel off like paint."),
              ("Edges, turf and drainage", "Where the paving meets the playing field or a lawn, set a kerb on a concrete bed so the edge stays straight and the turf does not creep onto the walkway. Large paved areas round a stadium shed a lot of water; give them a fall towards channel drains, and keep run-off away from the pitch, which has its own drainage."),
              ("Paving a large site in stages", "Sports complexes are often built in stages, starting with one ground or hall and adding others later. Order the total for each stage, and keep the same block, thickness and colour across stages so the site reads as one. Send us the stages and dates, and we confirm what we can supply for each. Shades vary a little between batches, so change from one batch to the next at a border or a joint, not in the middle of a floor."),
              ("Training academies and smaller grounds", "A training academy or a school sports ground needs the same thinking at a smaller scale: 80 mm for the parking and bus drop, 60 mm for walkways and spectator areas, anti-skid blocks on steps, and kerbs round every edge.")],
        faqs=[("Which thickness for stadium coach parking?", "100 mm I-shape or zig-zag interlocking blocks, grade M40–M50, on a 250 mm compacted stone base. Coaches and outside-broadcast trucks are heavy and turn tightly."),
              ("Can concourses be 60 mm?", "Yes, where only people walk. Use 80 mm on any concourse that a van, cleaning machine or ambulance will cross."),
-             ("How do we mark gates and queue lines?", "Lay bands of a contrasting colour of block. The colour runs through each block, so the markings last as long as the floor."),
+             ("How do we mark gates and queue lines?", "Lay bands of a contrasting colour of block. The colour is in the concrete of the block, so the markings do not peel off like paint."),
              ("How many blocks for a 50,000 sq ft coach and car park?", "About 136,500 I-shape blocks or about 147,000 zig-zag blocks, including 5% extra for cutting. Send the drawing and we will confirm the counts and kerb lengths."),
              ("Can the supply be spread over several stages?", "Yes. Tell us the stages and dates, and we confirm the truckloads for each. Order the blocks for each stage together so the shade stays close.")]),
   dict(slug="footpath-public-works-paver-blocks", short="Footpaths & public works", h1="Paver blocks for footpaths and public works",
@@ -225,7 +227,6 @@ def buy_guides_note(keys, root, hi=False, top=8):
     return f'<p class="note" style="margin-top:{top}px">{"गाइड" if hi else "Before you order"}: {links}</p>'
 def buy_guides_links(keys, root, hi=False):
     return " · ".join(f'<a href="{root}{"hi/" if hi else ""}{BUY_GUIDES[k][0]}">{BUY_GUIDES[k][2 if hi else 1]}</a>' for k in keys)
-def product_guides(p): return ["count"] + (["patterns"] if p["patterns"] else []) + ["colours", "quality"]
 
 def uses_for(pid): return [u for u in USES if any(i == pid for i, _ in u["picks"])]
 
@@ -233,18 +234,14 @@ def build_use(u):
     root = "../../"
     url = f'uses/{u["slug"]}/'
     b = u["build"]
-    rows = "".join(f'<tr><th scope="row">{k}</th><td>{e(v)}</td></tr>' for k, v in [("Block thickness", b["mm"]), ("Strength grade", b["grade"]), ("Bedding sand", "25–30 mm"), ("Stone sub-base (compacted)", b["base"]), ("Total dig depth (approx.)", b["dig"])])
-    picks = "".join(f'<li><a class="link" href="{root}products/{P(i)["slug"]}/">{e(P(i)["full"])}</a><br><span class="note" style="font-size:.92rem">{e(t)}</span></li>' for i, t in u["picks"])
-    cards = "".join(card(P(i), root, 9, interactive=False) for i, _ in u["picks"][:3])
-    secs = "".join(f'<h2 class="h2" style="margin-top:40px">{e(h)}</h2><p style="margin-top:10px;max-width:68ch">{e(t)}</p>' for h, t in u["body"])
-    others = " · ".join(f'<a class="link" href="{root}uses/{x["slug"]}/">{e(x["short"])}</a>' for x in USES if x is not u)
+    rows = "".join(f'<tr><th scope="row">{k}</th><td>{e(v)}</td></tr>' for k, v in [("Block thickness", b["mm"]), ("Strength grade", b["grade"]), ("Bedding sand", "25–30 mm"), ("Stone base (compacted)", b["base"]), ("Total dig depth (approx.)", b["dig"])])
     graph = [org_schema(), {"@type": "Service", "name": u["h1"], "serviceType": "Concrete paver block supply", "description": u["answer"], "provider": {"@id": ORG_ID},
               "areaServed": [{"@type": "City", "name": a} for a in AREAS]},
              crumbs([("Home", ""), ("Pavers by use", "uses/"), (u["h1"], url)]), faq_schema(u["faqs"])]
     main = f'''<main id="main"><section><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="{root}">Home</a> / <a href="{root}uses/">Pavers by use</a> / <span>{e(u["h1"])}</span></nav>
-  <div class="prod">
-    <figure class="gal"><img src="{root}assets/img/{u["img"]}.webp" alt="{e(u["img_alt"])}" width="1100" height="825" fetchpriority="high"><figcaption>{img_label(u["img"])}</figcaption></figure>
+  <div class="prod title-first">
+    <figure class="gal wide"><img src="{root}assets/img/{u["img"]}.webp" alt="{e(u["img_alt"])}" width="1100" height="825" fetchpriority="high"><figcaption>{img_label(u["img"])}</figcaption></figure>
     <div class="prod-info">
       <div class="label">{e(u["label"])}</div>
       <h1 class="h1">{e(u["h1"])}</h1>
@@ -252,53 +249,58 @@ def build_use(u):
       <div class="row2"><a class="btn btn-primary" href="#enquiry">Send enquiry</a><a class="link" href="{root}tools/paver-calculator/">Count your blocks</a></div>
     </div>
   </div>
+  <h2 class="h2 gap">Blocks we suggest</h2>
+  {pick_rows(u["picks"], root)}
   <div class="prod-cols">
-    <div><h2 class="h2">Build-up</h2><div class="tbl" style="margin-top:14px"><table class="spec"><tbody>{rows}</tbody></table></div>
-      <p class="note" style="margin-top:8px">Typical build-up. Your site engineer confirms the sub-base for your soil. See the <a href="{root}#load">load guide</a> and <a href="{root}guides/how-to-lay-paver-blocks/">how to lay paver blocks</a>.</p>
+    <div><h2 class="h2">Under the blocks</h2><div class="tbl"><table class="spec"><tbody>{rows}</tbody></table></div>
+      <p class="note">Typical build-up. Your site engineer confirms the stone base for your soil. See the <a href="{root}#load">load guide</a> and <a href="{root}guides/how-to-lay-paver-blocks/">how to lay paver blocks</a>.</p>
       {buy_guides_note(USE_GUIDES.get(u["slug"]), root)}</div>
-    <div><h2 class="h2">Blocks we suggest</h2><ul class="asklist" style="margin-top:14px">{picks}</ul></div>
+    {layers(root)}
   </div>
-  {secs}
-  <h2 class="h2" style="margin-top:56px">Suggested blocks</h2>
-  <div class="products" style="margin-top:20px">{cards}</div>
-  <div class="prod-cols" style="margin-top:56px" id="enquiry">
+  {notes([(e(h), e(t)) for h, t in u["body"]])}
+  <div class="prod-cols" id="enquiry">
     <div>{enquiry_form(root, message="For: " + u["short"].lower())}</div>
-    <div><h2 class="h2">Questions</h2><div class="faq" style="margin-top:16px">{faq_html(u["faqs"])}</div>
-      <div style="margin-top:24px">{ask_card(u["h1"])}</div>
-      <p style="margin-top:20px">Other uses: {others} · <a class="link" href="{root}uses/">All uses</a></p></div>
+    <div><h2 class="h2">Questions</h2><div class="faq one">{faq_html(u["faqs"])}</div>
+      <div style="margin-top:28px">{ask_card(u["h1"])}</div></div>
   </div>
+  <div class="next"><h2 class="h2">Other jobs</h2><a class="link" href="{root}uses/">All uses</a></div>
+  {next_uses(u, USES, root)}
 </div></section></main>
 '''
     write(url + "index.html", head(root, url, u["title"], u["desc"], img=f'assets/img/{u["img"]}.webp', schema=ld(graph)) + header(root) + main + footer(root))
-    # build.py loops over USES; the /uses/ index is written once, after the last use page
-    if u is USES[-1]: build_uses_index()
 
 USES_INDEX = dict(title="Paver Blocks by Use: Which Block Where — Satyam Pavers", h1="Paver blocks by use",
                   desc="Which paver block for each job: driveways, car parks, society roads, petrol pumps, factory yards, malls, campuses, hospitals, stadiums, footpaths and gardens.",
-                  answer="The right paver block depends on what moves over it. Foot traffic needs 60 mm blocks, cars need 80 mm, and buses, trucks and forklifts need 100 mm on a deeper stone base. Pick the job below for the block, thickness, pattern, base build-up, kerbs and supply plan that suit it.")
+                  answer="Foot traffic and an occasional car need 60 mm blocks, daily cars need 80 mm, and buses, trucks and forklifts need 100 mm on a deeper stone base. Pick your job below: each page has the blocks, the layers under them and answers to common questions.")
+
+def use_cells(b):
+    """The three cells of the table on the index pages, numbers only: thickness, grade and stone base."""
+    mm = " / ".join(sorted(set(re.findall(r"\d+", b["mm"])), key=int))
+    return "".join(f'<td class="nb">{x}</td>' for x in (mm, re.match(r"M\d+(–M\d+)?", b["grade"])[0], b["base"].replace(" mm", "")))
 
 def build_uses_index():
+    from .guides import GUIDES  # imported here: guides.py imports this module
     root, url, I = "../", "uses/", USES_INDEX
-    rows = "".join(f'<tr><th scope="row"><a class="link" href="{root}uses/{u["slug"]}/">{e(u["short"])}</a></th><td>{e(u["build"]["mm"])}</td><td>{e(u["build"]["grade"])}</td><td>{e(u["build"]["base"])}</td></tr>' for u in USES)
-    items = "".join(f'<li style="padding:18px 0;border-top:1px solid var(--line)"><div class="label">{e(u["label"])}</div><h3 style="margin:4px 0 0;font-size:1.2rem"><a class="link" href="{root}uses/{u["slug"]}/">{e(u["h1"])}</a></h3>'
-                    f'<p style="margin-top:6px;max-width:64ch">{e(u["answer"].split(". ")[0])}.</p>'
-                    f'<p class="note" style="margin-top:4px">Suggested: ' + ", ".join(f'<a href="{root}products/{P(i)["slug"]}/">{e(P(i)["name"])}</a>' for i, _ in u["picks"]) + '</p></li>' for u in USES)
+    rows = "".join(f'<tr><th scope="row"><a class="link" href="{root}uses/{u["slug"]}/">{e(u["short"])}</a></th>{use_cells(u["build"])}</tr>' for u in USES)
+    ask = ask_tile(root)
+    nxt = [next(g for g in GUIDES if g["slug"] == "guides/" + s) for s in ("60mm-vs-80mm-vs-100mm-paver-blocks", "how-to-lay-paver-blocks", "how-many-paver-blocks-do-i-need")]
     graph = [org_schema(), crumbs([("Home", ""), ("Pavers by use", url)]),
              {"@type": "CollectionPage", "name": I["h1"], "description": I["desc"], "url": SITE_URL + url, "inLanguage": "en-IN", "publisher": {"@id": ORG_ID},
               "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": SITE_URL + "uses/" + u["slug"] + "/", "name": u["h1"]} for i, u in enumerate(USES)]}}]
-    main = f'''<main id="main"><section><div class="wrap" style="max-width:860px">
+    main = f'''<main id="main"><section><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="{root}">Home</a> / <span>Pavers by use</span></nav>
   <div class="label">Applications</div>
   <h1 class="h1">{e(I["h1"])}</h1>
   <p class="answer">{e(I["answer"])}</p>
-  <h2 class="h2" style="margin-top:40px">Thickness and base at a glance</h2>
-  <div class="tbl" style="margin-top:14px"><table class="spec"><thead><tr><th scope="col">Use</th><th scope="col">Block thickness</th><th scope="col">Grade</th><th scope="col">Stone sub-base</th></tr></thead><tbody>{rows}</tbody></table></div>
-  <p class="note" style="margin-top:8px">Typical values on a 25–30 mm sand bed. Your site engineer confirms the sub-base for your soil. Container yards and ports are a heavier class and need an engineer's design.</p>
-  <h2 class="h2" style="margin-top:40px">Choose your job</h2>
-  <ul style="list-style:none;padding:0;margin:14px 0 0">{items}</ul>
-  <h2 class="h2" style="margin-top:40px">Next steps</h2>
-  <p style="margin-top:12px">Count your blocks with the <a class="link" href="{root}tools/paver-calculator/">paver block calculator</a>, read the <a class="link" href="{root}guides/">paver block guides</a>, or browse <a class="link" href="{root}products/">all product ranges</a>.</p>
-  <div class="row2" style="margin-top:24px"><a class="btn btn-primary" href="{root}contact/">Send enquiry</a></div>
-</div></section></main>
+  {grid([use_card(u, root, level=2) for u in USES] + [ask])}
+  <h2 class="h2 gap">Thickness and base at a glance</h2>
+  <div class="tbl"><table class="spec"><thead><tr><th scope="col">Use</th><th scope="col">Block (mm)</th><th scope="col">Grade</th><th scope="col">Stone base (mm)</th></tr></thead><tbody>{rows}</tbody></table></div>
+  <p class="note">Typical values on a 25–30 mm sand bed. Your site engineer confirms the stone base for your soil. Container yards and ports are a heavier class and need an engineer's design.</p>
+  <div class="next"><h2 class="h2">Read next</h2><a class="link" href="{root}guides/">All guides</a></div>
+  {grid([guide_card(g, root) for g in nxt], note=False)}
+</div></section>
+{closing(root, "Ready to plan your floor?", "Tell us the area, the traffic and where the site is. We reply with a block, a thickness and a quote.", WA_HELLO)}
+</main>
 '''
     write(url + "index.html", head(root, url, I["title"], I["desc"], schema=ld(graph)) + header(root) + main + footer(root))
+

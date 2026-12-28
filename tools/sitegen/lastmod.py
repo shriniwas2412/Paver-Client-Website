@@ -24,7 +24,7 @@ ASSET_VER = re.compile(r"(\?v=)[0-9a-f]+")   # cache-busting hash of css/js: a s
 
 def _pages():
     for dirpath, dirs, files in os.walk(ROOT):
-        dirs[:] = sorted(d for d in dirs if not d.startswith(".") and (d not in SKIP or (d == "tools" and dirpath == ROOT)))
+        dirs[:] = sorted(d for d in dirs if not d.startswith(".") and (dirpath != ROOT or d not in SKIP or d == "tools"))   # hi/tools/ is a page, tools/ holds the generator
         if dirpath == os.path.join(ROOT, "tools"): dirs[:] = [d for d in dirs if d == "paver-calculator"]
         for f in files:
             if f.endswith(".html") and (dirpath != ROOT or f in ("index.html", "404.html")) and (dirpath != os.path.join(ROOT, "tools") ):

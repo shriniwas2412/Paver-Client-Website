@@ -27,12 +27,14 @@ LOCATIONS = [
     {"id": "factory", "slug": "paver-blocks-mandideep", "role": "Factory", "name": "Satyam Pavers — Factory, Mandideep (Suveesha Engineers & Industries)",
      "street": "Suveesha Engineers & Industries Pvt. Ltd., Industrial Area",
      "locality": "Mandideep, Raisen district", "city": "Mandideep", "pin": "462046",
-     "maps": "Suveesha Engineers & Industries, Mandideep, Madhya Pradesh"},
+     # Google Maps does not know the factory: a search for its name shows other companies' pins, so the map shows the town
+     # until the owner sends the exact point (GEO below).
+     "maps": "Mandideep, Madhya Pradesh 462046", "near": True},
 ]
 def addr_line(l): return f'{l["street"]}, {l["locality"]}, Madhya Pradesh {l["pin"]}'
 
 # Coordinates per location id, e.g. {"office": (23.2332, 77.4340), "factory": (..., ...)}. Add only verified values;
-# schema.py emits "geo" for a location only when it is listed here (item C4).
+# schema.py emits "geo" for a location only when it is listed here (item C4), and its maps and "Directions" links then go to that point.
 GEO = {}
 
 # Search engine ownership codes. Paste only the content="..." value from each verification meta tag
@@ -49,7 +51,7 @@ AREAS = ["Bhopal", "Mandideep", "Obedullaganj", "Raisen", "Sehore", "Vidisha", "
 # that there is no dealer in between, or that every order leaves from Mandideep. Partners are never named on the site
 # without their written permission. When the owner confirms which ranges are made in-house, change these two lines.
 SUPPLY_NOTE = "Blocks come from our Mandideep factory or, for some ranges and orders, from partner manufacturers. Ask us which applies to yours."
-HI_SUPPLY_NOTE = "ब्लॉक हमारी मंडीदीप फैक्ट्री से आते हैं, या कुछ रेंज और ऑर्डर में हमारे साथी निर्माताओं से। आपके ऑर्डर का माल कहाँ से आएगा, यह हमसे पूछ लीजिए।"
+HI_SUPPLY_NOTE = "ब्लॉक हमारी मंडीदीप फ़ैक्ट्री से आते हैं, या कुछ रेंज और ऑर्डर में हमारे साथी निर्माताओं से। आपके ऑर्डर का माल कहाँ से आएगा, यह हमसे पूछ लीजिए।"
 
 # ---------- trust facts: fill these only with verified details from the client ----------
 # Every section below renders only when its value is filled in, so nothing made-up ever goes live.

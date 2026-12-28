@@ -19,7 +19,7 @@ from urllib.parse import unquote, urldefrag, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 SELF = Path(__file__).resolve()
-SKIP_DIRS = {".git", "node_modules", "tests", "src", "docs", "__pycache__"}
+SKIP_DIRS = {".git", ".claude", "node_modules", "tests", "src", "docs", "__pycache__"}
 SKIP_EXT_DIRS = {"assets", "reference"}  # never contain built pages
 
 HTML_MAX_KB = 90
@@ -67,6 +67,7 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.h1 = 0
+        self.ids = []
         self.title = ""
         self._in_title = False
         self.meta = {}
@@ -85,6 +86,7 @@ class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == "h1": self.h1 += 1
+        if a.get("id"): self.ids.append(a["id"])
         if tag == "title": self._in_title = True
         if tag == "meta":
             k = a.get("name") or a.get("property")
@@ -220,6 +222,8 @@ def main():
         pr = Page(); pr.feed(raw); parsed[p] = pr
         is404 = r == "404.html"
         if pr.h1 != 1: fail(r, f"expected exactly one H1, found {pr.h1}")
+        twice = sorted({i for i in pr.ids if pr.ids.count(i) > 1})
+        if twice: fail(r, f"the same id is used twice: {', '.join(twice)}")
         t = re.sub(r"\s+", " ", pr.title).strip()
         d = pr.meta.get("description", "").strip()
         if not t: fail(r, "missing title")

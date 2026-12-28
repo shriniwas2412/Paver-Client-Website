@@ -1,91 +1,116 @@
 <main id="home">
-  <div class="hero">
-    <div class="hero-stage" aria-hidden="true"><div class="stage walk" id="heroStage"><canvas id="heroCanvas"></canvas></div></div>
-    <div class="wrap"><div class="inner">
+  <!-- HERO: our own photo (docs/image-credits.md). The headline is split into words so it can rise in; home.js rebuilds the
+       same markup when the visitor switches language or view. -->
+  <div class="curtain">
+  <div class="hero" id="hero">
+    <div class="hero-media"><picture>
+      <source media="(max-width: 760px)" srcset="assets/img/real/hero-tall.webp" width="820" height="971">
+      <img src="assets/img/real/hero-wide.webp" srcset="assets/img/real/hero-wide-1200.webp 1200w, assets/img/real/hero-wide.webp 1920w" sizes="100vw" alt="Red cosmic paver blocks laid out to dry in our factory shed" width="1920" height="969" fetchpriority="high">
+    </picture></div>
+    <div class="wrap hero-in">
       <h1 class="label hero-h1">Paver blocks &amp; kerb stones in Bhopal · Factory in Mandideep</h1>
-      <p class="display" id="heroTitle">Floors built to carry Bhopal</p>
-      <p class="lead" id="heroLead">Paver blocks for home driveways, colony roads, parking and factory yards. 14 ranges, a factory in Mandideep and delivery to your site.</p>
-      <div class="iam">
-        <span class="label" data-i18n="mode.label">I am a</span>
-        <div class="seg" role="group" aria-label="Who are you?" id="modeSeg">
-          <button type="button" id="mode-home" data-mode="home" aria-pressed="true" data-i18n="mode.home">Homeowner</button>
-          <button type="button" id="mode-builder" data-mode="builder" aria-pressed="false" data-i18n="mode.builder">Builder</button>
-          <button type="button" id="mode-architect" data-mode="architect" aria-pressed="false" data-i18n="mode.architect">Architect</button>
+      <p class="display" id="heroTitle"><span class="w"><span>Floors</span></span> <span class="w"><span>built</span></span> <span class="w"><span>to</span></span> <span class="w"><span>carry</span></span> <span class="w"><span>Bhopal</span></span></p>
+      <div class="hero-row">
+        <div class="hero-text">
+          <p class="lead" id="heroLead">Paver blocks for home driveways, colony roads, parking and factory yards. 14 ranges, a factory in Mandideep and delivery to your site.</p>
+          <div class="cta">
+            <a class="btn btn-primary" id="heroCta1" href="#quote"><span id="heroCta1t">Send enquiry</span></a>
+            <a class="btn btn-line" id="heroCta2" href="#products"><span id="heroCta2t">See all 14 ranges</span></a>
+          </div>
+        </div>
+        <div class="iam">
+          <span class="label" data-i18n="mode.label">I am a</span>
+          <div class="seg" role="group" aria-label="Who are you?" id="modeSeg">
+            <button type="button" id="mode-home" data-mode="home" aria-pressed="true" data-i18n="mode.home">Homeowner</button>
+            <button type="button" id="mode-builder" data-mode="builder" aria-pressed="false" data-i18n="mode.builder">Builder</button>
+            <button type="button" id="mode-architect" data-mode="architect" aria-pressed="false" data-i18n="mode.architect">Architect</button>
+          </div>
+          <p class="hero-cap" data-i18n="hero.cap">Red cosmic blocks drying in our factory shed. Our photo, 2015.</p>
         </div>
       </div>
-      <div class="cta">
-        <a class="btn btn-primary" id="heroCta1" href="#quote"><span id="heroCta1t">Send enquiry</span></a>
-        <a class="btn btn-line" id="heroCta2" href="#products"><span id="heroCta2t">See all 14 ranges</span></a>
-      </div>
-    </div></div>
-    <div class="repave" role="group" aria-label="Repave the hero">
-      <span class="label" data-i18n="hero.repave">Repave it</span>
     </div>
   </div>
 
+  <div class="lift">
   <div class="trust"><div class="wrap">
-    <div class="s"><b class="num">14</b><span data-i18n="trust.1">Product ranges</span></div>
-    <div class="s"><b class="num">60–100<small style="font-size:.5em"> mm</small></b><span data-i18n="trust.3">Thickness, from paths to trucks</span></div>
+    <div class="s"><b class="num" data-count="14">14</b><span data-i18n="trust.1">Product ranges</span></div>
+    <div class="s"><b class="num">60–100<small> mm</small></b><span data-i18n="trust.3">Thickness, from paths to trucks</span></div>
     <div class="s"><b data-i18n="trust.2b">Mandideep</b><span data-i18n="trust.2">Our factory, 25 km from Bhopal</span></div>
     <div class="s"><b data-i18n="trust.4b">MP Nagar</b><span data-i18n="trust.4">Our sales office in Bhopal</span></div>
   </div></div>
 
-  <!-- CATALOGUE -->
-  <section id="products"><div class="wrap">
-    <div class="head">
-      <div><div class="label" data-i18n="products.eyebrow">Catalogue</div><h2 data-i18n="products.h2">Our products</h2><p data-i18n="products.lead">Fourteen ranges, from interlocking pavers to slate slabs and cobbles. Tap a product for sizes, finishes and laying patterns, or tick up to three to compare.</p></div>
-      <div class="seg filters" role="group" aria-label="Filter products by use">
-        <button type="button" id="f-all" data-f="all" aria-pressed="true" data-i18n="f.all">All</button>
-        <button type="button" id="f-walk" data-f="walk" aria-pressed="false" data-i18n="f.walk">Walkways</button>
-        <button type="button" id="f-drive" data-f="drive" aria-pressed="false" data-i18n="f.drive">Driveways</button>
-        <button type="button" id="f-heavy" data-f="heavy" aria-pressed="false" data-i18n="f.heavy">Heavy duty</button>
-        <button type="button" id="f-edge" data-f="edge" aria-pressed="false" data-i18n="f.edge">Edging</button>
+  <!-- CATALOGUE: a row you swipe, drag or step through with the arrows (core.js, data-reel) -->
+  <section id="products">
+    <div class="wrap">
+      <div class="head">
+        <div><div class="label" data-i18n="products.eyebrow">Catalogue</div><h2 data-i18n="products.h2">Our products</h2><p data-i18n="products.lead">Fourteen ranges, from interlocking pavers to slate slabs and cobbles. Swipe along, tap a product for sizes and laying patterns, or tick up to three to compare.</p></div>
+        <a class="link" href="products/" data-i18n="products.all">See all 14 on one page</a>
+      </div>
+      <div class="reel-top">
+        <div class="seg filters" role="group" aria-label="Filter products by use">
+          <button type="button" id="f-all" data-f="all" aria-pressed="true" data-i18n="f.all">All</button>
+          <button type="button" id="f-walk" data-f="walk" aria-pressed="false" data-i18n="f.walk">Walkways</button>
+          <button type="button" id="f-drive" data-f="drive" aria-pressed="false" data-i18n="f.drive">Driveways</button>
+          <button type="button" id="f-heavy" data-f="heavy" aria-pressed="false" data-i18n="f.heavy">Heavy duty</button>
+          <button type="button" id="f-edge" data-f="edge" aria-pressed="false" data-i18n="f.edge">Edging</button>
+        </div>
+        <div class="reel-nav" data-for="grid" hidden></div>
       </div>
     </div>
-    <div class="products" id="grid">{{GRID}}</div>
-  </div></section>
+    <div class="reel" id="grid" data-reel="products" role="region" aria-label="Products">{{GRID}}</div>
+    <div class="wrap"><p class="note card-note" data-i18n="products.note">The block pictures above are computer-generated. Most product pages also show our own photos.</p></div>
+  </section>
+  </div>
+  </div>
 
-  <!-- SECTORS -->
-  <section class="sectors"><div class="wrap">
-    <div class="head"><div>
-      <div class="label">By type of site</div>
-      <h2>What paver blocks are used for</h2>
-      <p>Paver blocks suit floors that carry people and vehicles, from one home driveway to a large campus. Tell us the type of site and we suggest the block, thickness and quantity.</p>
-    </div></div>
-    <ul class="sector-grid">
-      <li class="reveal"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg><b>Malls &amp; commercial complexes</b><span>Forecourts, walkways and parking that take heavy footfall</span></li>
-      <li class="reveal"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg><b>Schools &amp; colleges</b><span>Campus roads, assembly grounds and anti-skid paths</span></li>
-      <li class="reveal"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><path d="M3 12v4c0 3 4 5 9 5s9-2 9-5v-4"/></svg><b>Stadiums &amp; sports complexes</b><span>Spectator plazas, approach roads and parking for big crowds</span></li>
-      <li class="reveal"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="1"/><path d="M12 8v6M9 11h6"/></svg><b>Hospitals &amp; institutions</b><span>Anti-skid ramps, entrances and ambulance driveways</span></li>
-      <li class="reveal"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 21M16 3l4 18M12 5v3M12 11v3M12 17v3"/></svg><b>Government &amp; city roads</b><span>Footpaths, medians and kerbs</span></li>
-      <li class="reveal"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4V10l6 4V6h6v15z"/></svg><b>Factories &amp; warehouses</b><span>100 mm yards for trucks, forklifts and loading bays</span></li>
-      <li class="reveal"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V11l6-5 6 5v10M15 21V9h6v12M7 15h4"/></svg><b>Housing societies &amp; colonies</b><span>Internal roads, footpaths and kerbs</span></li>
-      <li class="reveal"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 9h6M14 10h3l2 2v6a1.5 1.5 0 0 1-3 0v-3"/></svg><b>Petrol pumps &amp; parking</b><span>Zig-zag paving, which resists braking and turning wheels</span></li>
-      <li class="reveal"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v11h14V10M10 21v-6h4v6"/></svg><b>Homes, farmhouses &amp; temples</b><span>Driveways, porches, gardens and courtyards</span></li>
-    </ul>
-  </div></section>
-
-  <!-- BULK -->
-  <section class="bulk"><div class="wrap bulk-in">
-    <div><div class="label">Large projects</div><h2>Ordering for a mall, campus or township?</h2><p>Send the full quantity and your site dates. We tell you what we can supply, in what phases and from when, with kerbs in the same plan.</p></div>
-    <div class="bulk-cta"><a class="btn btn-primary" href="contact/">Discuss your project</a><a class="link" href="tools/paver-calculator/">Estimate quantity</a></div>
-  </div></section>
-
-  <!-- APPLICATIONS -->
-  <section class="apps" id="uses"><div class="wrap">
-    <div class="head"><div>
-      <div class="label">Applications</div>
-      <h2>Where each block works best</h2>
-      <p>The right block depends on what drives over it.</p>
-    </div></div>
-    <div class="apps-grid">
-      <a class="app reveal" href="uses/parking-paver-blocks/"><img src="assets/img/stock/zigzag-parking.webp" alt="Zig-zag pavers in a parking bay" loading="lazy" width="1200" height="900"><div class="app-body"><div class="label">Zig-zag (uni) · 80–100 mm</div><h3>Parking, petrol pumps and driveways</h3><p>Wavy edges lock on every side, so the surface holds under braking and turning wheels.</p><span class="go">Zig-zag pavers</span></div></a>
-      <a class="app reveal" href="uses/society-road-paver-blocks/"><img src="assets/img/onsite/ishape.webp" alt="Illustration of a housing-society road paved with grey I-shape pavers" loading="lazy" width="1200" height="900"><div class="app-body"><div class="label">I-shape (Behaton) · 60–80 mm</div><h3>Society roads and footpaths</h3><p>Locks on four sides and spreads wheel loads across colony roads and commercial walkways.</p><span class="go">I-shape pavers</span></div></a>
-      <a class="app reveal" href="products/hexagon-3d-paver-tiles/"><img src="assets/img/stock/hexagon-walkway.webp" alt="Hexagon pavers laid in a honeycomb park walkway" loading="lazy" width="1200" height="900"><div class="app-body"><div class="label">Hexagon · tiles · slate</div><h3>Parks, plazas and walkways</h3><p>Honeycomb and textured faces for wide paths where people walk, sit and gather.</p><span class="go">Walkway range</span></div></a>
-      <a class="app reveal" href="products/kerb-stones/"><img src="assets/img/onsite/curved.webp" alt="Illustration of kerb stones edging a colony road and paved footpath" loading="lazy" width="1200" height="900"><div class="app-body"><div class="label">Kerb stones</div><h3>Clean edges that keep paving in place</h3><p>Straight and curved kerbs for roads, medians, driveways and garden beds.</p><span class="go">Kerb stones</span></div></a>
+  <!-- HOW A FLOOR IS BUILT: a picture sequence that follows the scroll (motion.js). Without JavaScript, with reduced motion or
+       with data saver on, this is one still picture beside the five steps. -->
+  <section class="build" id="build" aria-labelledby="buildH">
+    <div class="wrap build-intro">
+      <div class="label" data-i18n="build.eyebrow">Under the blocks</div>
+      <h2 class="say" id="buildH" data-i18n="build.h2">Most of a good floor is the part you never see.</h2>
     </div>
-    <p class="note" style="margin-top:14px">These pictures are stock photos and computer-generated illustrations that show each type of paving. They are not photos of our sites.</p>
-    <p class="uses-links" style="margin-top:20px">Pavers by use: <a class="link" href="uses/paver-blocks-for-driveway/">Home driveways</a> · <a class="link" href="uses/parking-paver-blocks/">Car parks</a> · <a class="link" href="uses/society-road-paver-blocks/">Society &amp; colony roads</a> · <a class="link" href="uses/petrol-pump-paver-blocks/">Petrol pumps</a> · <a class="link" href="uses/factory-yard-paver-blocks/">Factory &amp; warehouse yards</a> · <a class="link" href="uses/">All uses</a></p>
+    <div class="build-track" id="buildTrack">
+      <div class="build-pin" id="buildPin">
+        <div class="build-stage"><div class="build-art" id="buildArt">
+          <picture><source media="(max-width: 760px) and (min-height: 501px)" srcset="assets/img/build/floor-phone.webp" width="800" height="848"><img src="assets/img/build/floor.webp" alt="Cut-away picture of a paver floor: levelled soil, crushed stone, a sand bed, then zig-zag blocks held in by kerb stones" loading="lazy" width="1400" height="1050"></picture>
+          <canvas id="buildCanvas" aria-hidden="true" hidden></canvas>
+          <div class="pins" aria-hidden="true"><i data-k="soil">1</i><i data-k="stone">2</i><i data-k="sand">3</i><i data-k="block">4</i><i data-k="joint">5</i></div>
+        </div></div>
+        <div class="build-side">
+          <ol class="build-steps" id="buildSteps">
+            <li><h3 data-i18n="build.1t">Dig and level</h3><p data-i18n="build.1">Soft soil comes out. The ground is shaped with a slight slope, so rain runs away from the building.</p></li>
+            <li><h3 data-i18n="build.2t">Build the stone base</h3><p data-i18n="build.2">Crushed stone goes down in layers, and each layer is compacted. About 200 mm for cars, more for trucks.</p></li>
+            <li><h3 data-i18n="build.3t">Spread the sand bed</h3><p data-i18n="build.3">About 30 mm of sharp sand, screeded flat, gives every block an even seat.</p></li>
+            <li><h3 data-i18n="build.4t">Lay the blocks</h3><p data-i18n="build.4">Kerb stones hold the edges. The blocks go down in your pattern and lock into each other.</p></li>
+            <li><h3 data-i18n="build.5t">Fill the joints</h3><p data-i18n="build.5">A plate compactor beds the blocks, then fine sand is swept into every joint to lock them.</p></li>
+          </ol>
+          <p class="note build-note"><span data-i18n="build.note">Computer-generated picture.</span> <span class="more" data-i18n="build.note2">Thicknesses are for a car driveway; your site engineer confirms the base for your soil.</span></p>
+          <a class="link build-skip" href="#load" data-i18n="build.skip">Skip to the load guide</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOAD GUIDE -->
+  <section id="load" style="background:var(--surface);border-block:1px solid var(--line)"><div class="wrap">
+    <div class="load">
+      <div>
+        <div class="label" data-i18n="load.eyebrow">Load guide</div>
+        <h2 style="font-size:clamp(2.1rem,4.4vw,3.5rem);margin-top:8px" data-i18n="load.h2">Which block for which load?</h2>
+        <p style="color:var(--muted)" data-i18n="load.lead">Slide to whatever will drive on your floor. We show the thickness, strength grade and base it needs.</p>
+        <div class="slider" style="margin-top:28px">
+          <input class="range" type="range" id="loadRange" min="0" max="4" step="1" value="2" aria-label="Heaviest traffic on the floor" aria-valuetext="Cars and SUVs">
+          <div class="ticks" id="loadTicks"></div>
+        </div>
+        <div class="rec" id="loadRec" aria-live="polite"></div>
+      </div>
+      <div>
+        <div class="label" style="margin-bottom:10px">Cross-section, drawn to scale</div>
+        <svg class="section-svg" id="xsec" viewBox="0 0 560 380" role="img" aria-label="Cross-section of the paving layers"></svg>
+        <p class="note" style="margin-top:8px">Typical build-up. Your site engineer confirms the sub-base for your soil.</p>
+      </div>
+    </div>
   </div></section>
 
   <!-- PATTERN STUDIO -->
@@ -95,8 +120,8 @@
       <h2 data-i18n="studio.h2">Design your floor before you buy it</h2>
       <p data-i18n="studio.lead">Choose a block, a laying pattern and up to three colours. The studio counts how many blocks of each colour your area needs.</p>
     </div>
-    <button type="button" class="btn btn-line" id="surprise" data-i18n="studio.surprise">Surprise me</button>
     </div>
+    <div class="looks" role="group" aria-label="Start with a look"><span class="label" data-i18n="studio.looks">Start with a look</span><div class="looks-in" id="looks"></div><button type="button" class="btn btn-line" id="surprise" data-i18n="studio.surprise">Surprise me</button></div>
     <div class="studio">
       <div class="stagebox">
         <div class="stage" id="studioStage"><canvas id="studioCanvas" role="img" aria-label="Preview of your paving design"></canvas></div>
@@ -128,7 +153,7 @@
         </div>
         <div class="qty">
           <label for="sArea" class="label" style="color:var(--ink)" data-i18n="studio.area">Your area (sq ft)</label>
-          <input id="sArea" type="number" min="1" step="1" value="1200" inputmode="numeric">
+          <input id="sArea" type="number" min="1" max="5000000" step="1" value="1200" inputmode="numeric">
           <div><span class="label" data-i18n="studio.need">You need about</span><div class="total num" id="sTotal">—</div></div>
           <div class="split" id="sSplit"></div>
         </div>
@@ -140,25 +165,71 @@
     </div>
   </div></section>
 
-  <!-- LOAD GUIDE -->
-  <section id="load" style="background:var(--surface);border-block:1px solid var(--line)"><div class="wrap">
-    <div class="load">
-      <div>
-        <div class="label" data-i18n="load.eyebrow">Load guide</div>
-        <h2 style="font-size:clamp(2.1rem,4.4vw,3.5rem);margin-top:8px" data-i18n="load.h2">Which block for which load?</h2>
-        <p style="color:var(--muted);margin-top:10px" data-i18n="load.lead">Slide to whatever will drive on your floor. We show the thickness, strength grade and base it needs.</p>
-        <div class="slider" style="margin-top:28px">
-          <input class="range" type="range" id="loadRange" min="0" max="4" step="1" value="2" aria-label="Heaviest traffic on the floor" aria-valuetext="Cars and SUVs">
-          <div class="ticks" id="loadTicks"></div>
-        </div>
-        <div class="rec" id="loadRec" aria-live="polite"></div>
-      </div>
-      <div>
-        <div class="label" style="margin-bottom:10px">Cross-section, drawn to scale</div>
-        <svg class="section-svg" id="xsec" viewBox="0 0 560 380" role="img" aria-label="Cross-section of the paving layers"></svg>
-        <p class="note" style="margin-top:8px">Typical build-up. Your site engineer confirms the sub-base for your soil.</p>
+  <!-- PROCESS: the steps of making a block, shown with our own photos -->
+  <section class="made" id="process">
+    <div class="wrap">
+      <div class="head">
+        <div><div class="label" data-i18n="process.eyebrow">How paver blocks are made</div><h2 data-i18n="process.h2">From mix to your site</h2><p data-i18n="process.lead">Our own photos from the factory and yard, each with the year it was taken, so what you see today may differ. Some ranges and orders come from partner manufacturers.</p></div>
+        <div class="reel-nav" data-for="shots" hidden></div>
       </div>
     </div>
+    <div class="reel shots" id="shots" data-reel="photos" role="region" aria-label="How paver blocks are made" tabindex="0">
+      <figure class="shot"><div class="shot-img"><img src="assets/img/real/mixer-press.webp" srcset="assets/img/real/mixer-press-700.webp 700w, assets/img/real/mixer-press.webp 1400w" sizes="(max-width: 760px) 84vw, 860px" alt="Mixer, block press, moulds and a heap of stone dust in the factory shed" loading="lazy" width="1400" height="623"><span data-i18n="shot.1c">Our photo, 2015</span></div>
+        <figcaption><h3 data-i18n="shot.1t">Batch</h3><p data-i18n="shot.1">Cement, stone dust, grit and pigment are weighed and mixed.</p></figcaption></figure>
+      <figure class="shot tall"><div class="shot-img"><img src="assets/img/real/mould-ishape.webp" srcset="assets/img/real/mould-ishape-600.webp 600w, assets/img/real/mould-ishape.webp 1000w" sizes="(max-width: 760px) 62vw, 400px" alt="A mould for the I-shape paver block" loading="lazy" width="1000" height="1177"><span data-i18n="shot.2c">Our photo, 2020</span></div>
+        <figcaption><h3 data-i18n="shot.2t">Press</h3><p data-i18n="shot.2">Vibration or pressure packs the mix tight into the mould.</p></figcaption></figure>
+      <figure class="shot"><div class="shot-img"><img src="assets/img/real/floor-gloss.webp" srcset="assets/img/real/floor-gloss-700.webp 700w, assets/img/real/floor-gloss.webp 1400w" sizes="(max-width: 760px) 84vw, 860px" alt="Red cosmic blocks laid out to dry in the shed" loading="lazy" width="1400" height="785"><span data-i18n="shot.3c">Our photo, 2015</span></div>
+        <figcaption><h3 data-i18n="shot.3t">Cure</h3><p data-i18n="shot.3">Blocks are kept moist for days while the concrete gains strength.</p></figcaption></figure>
+      <figure class="shot"><div class="shot-img"><img src="assets/img/real/stacks-yellow.webp" srcset="assets/img/real/stacks-yellow-700.webp 700w, assets/img/real/stacks-yellow.webp 1400w" sizes="(max-width: 760px) 84vw, 860px" alt="Stacks of yellow cosmic blocks, with two blocks stood on top to show the face" loading="lazy" width="1400" height="788"><span data-i18n="shot.4c">Our photo, 2015</span></div>
+        <figcaption><h3 data-i18n="shot.4t">Check</h3><p data-i18n="shot.4">IS 15658 sets the tests for size, strength and water absorption. Ask us which reports are available.</p></figcaption></figure>
+      <figure class="shot"><div class="shot-img"><img src="assets/img/real/yard-grey.webp" srcset="assets/img/real/yard-grey-700.webp 700w, assets/img/real/yard-grey.webp 1288w" sizes="(max-width: 760px) 84vw, 860px" alt="Grey zig-zag blocks stacked in the yard beside a stone wall" loading="lazy" width="1288" height="674"><span data-i18n="shot.5c">Our photo, 2016</span></div>
+        <figcaption><h3 data-i18n="shot.5t">Dispatch</h3><p data-i18n="shot.5">Cured blocks are counted, stacked and loaded on a truck for your site.</p></figcaption></figure>
+      <a class="shot-more" href="paver-blocks-mandideep/"><span data-i18n="shot.more">More photos on the factory page</span></a>
+    </div>
+  </section>
+
+  <!-- SECTORS -->
+  <section class="sectors"><div class="wrap">
+    <div class="head"><div>
+      <div class="label">By type of site</div>
+      <h2>What paver blocks are used for</h2>
+      <p>Paver blocks suit floors that carry people and vehicles, from one home driveway to a large campus. Tell us the type of site and we suggest the block, thickness and quantity.</p>
+    </div></div>
+    <ul class="rows">
+      <li><a href="uses/shopping-mall-paver-blocks/"><b>Malls &amp; commercial complexes</b><span>Forecourts, walkways and parking that take heavy footfall</span></a></li>
+      <li><a href="uses/school-college-campus-paver-blocks/"><b>Schools &amp; colleges</b><span>Campus roads, assembly grounds and anti-skid paths</span></a></li>
+      <li><a href="uses/stadium-sports-complex-paver-blocks/"><b>Stadiums &amp; sports complexes</b><span>Spectator plazas, approach roads and parking for big crowds</span></a></li>
+      <li><a href="uses/hospital-paver-blocks/"><b>Hospitals &amp; institutions</b><span>Anti-skid ramps, entrances and ambulance driveways</span></a></li>
+      <li><a href="uses/footpath-public-works-paver-blocks/"><b>Government &amp; city roads</b><span>Footpaths, medians and kerbs</span></a></li>
+      <li><a href="uses/factory-yard-paver-blocks/"><b>Factories &amp; warehouses</b><span>100 mm yards for trucks, forklifts and loading bays</span></a></li>
+      <li><a href="uses/society-road-paver-blocks/"><b>Housing societies &amp; colonies</b><span>Internal roads, footpaths and kerbs</span></a></li>
+      <li><a href="uses/petrol-pump-paver-blocks/"><b>Petrol pumps &amp; parking</b><span>Zig-zag paving, which resists braking and turning wheels</span></a></li>
+      <li><a href="uses/paver-blocks-for-driveway/"><b>Homes, farmhouses &amp; temples</b><span>Driveways, porches, gardens and courtyards</span></a></li>
+    </ul>
+  </div></section>
+
+  <!-- BULK -->
+  <section class="bulk"><div class="wrap"><div class="bulk-card">
+    <div class="bulk-text"><div class="label">Large projects</div><h2>Ordering for a mall, campus or township?</h2><p>Send the full quantity and your site dates. We tell you what we can supply, in what phases and from when, with kerbs in the same plan.</p>
+      <div class="bulk-cta"><a class="btn btn-primary" href="contact/">Discuss your project</a><a class="link" href="tools/paver-calculator/">Estimate quantity</a></div></div>
+    <div class="bulk-pic"><img src="assets/img/real/yard-red.webp" srcset="assets/img/real/yard-red-700.webp 700w, assets/img/real/yard-red.webp 1400w" sizes="(max-width: 760px) 100vw, 640px" alt="Grey zig-zag and red cosmic blocks stacked beside the factory shed" loading="lazy" width="1400" height="666"><span data-i18n="bulk.cap">Our photo, 2016</span></div>
+  </div></div></section>
+
+  <!-- APPLICATIONS -->
+  <section class="apps" id="uses"><div class="wrap">
+    <div class="head"><div>
+      <div class="label">Applications</div>
+      <h2>Where each block works best</h2>
+      <p>The right block depends on what drives over it.</p>
+    </div></div>
+    <div class="apps-grid">
+      <a class="app reveal" href="uses/parking-paver-blocks/"><img src="assets/img/stock/zigzag-parking.webp" alt="Zig-zag pavers in a parking bay" loading="lazy" width="1200" height="900"><div class="app-body"><div class="label">Zig-zag (uni) · 80–100 mm</div><h3>Parking, petrol pumps and driveways</h3><p>Wavy edges lock on every side, so the surface holds under braking and turning wheels.</p><span class="go">Zig-zag pavers</span></div></a>
+      <a class="app reveal" href="uses/society-road-paver-blocks/"><img src="assets/img/onsite/ishape.webp" alt="Illustration of a housing-society road paved with grey I-shape pavers" loading="lazy" width="1200" height="900"><div class="app-body"><div class="label">I-shape (Behaton) · 60–80 mm</div><h3>Society roads and footpaths</h3><p>Locks into four neighbouring blocks and spreads wheel loads across colony roads and commercial walkways.</p><span class="go">I-shape pavers</span></div></a>
+      <a class="app reveal" href="products/hexagon-3d-paver-tiles/"><img src="assets/img/stock/hexagon-walkway.webp" alt="Hexagon pavers laid in a honeycomb park walkway" loading="lazy" width="1200" height="900"><div class="app-body"><div class="label">Hexagon · tiles · slate</div><h3>Parks, plazas and walkways</h3><p>Honeycomb and textured faces for wide paths where people walk, sit and gather.</p><span class="go">Walkway range</span></div></a>
+      <a class="app reveal" href="products/kerb-stones/"><img src="assets/img/onsite/curved.webp" alt="Illustration of kerb stones edging a colony road and paved footpath" loading="lazy" width="1200" height="900"><div class="app-body"><div class="label">Kerb stones</div><h3>Clean edges that keep paving in place</h3><p>Straight and curved kerbs for roads, medians, driveways and garden beds.</p><span class="go">Kerb stones</span></div></a>
+    </div>
+    <p class="note" style="margin-top:14px">These pictures are stock photos and computer-generated illustrations that show each type of paving. They are not photos of our sites.</p>
+    <p class="uses-links" style="margin-top:20px">Pavers by use: <a class="link" href="uses/paver-blocks-for-driveway/">Home driveways</a> · <a class="link" href="uses/parking-paver-blocks/">Car parks</a> · <a class="link" href="uses/society-road-paver-blocks/">Society &amp; colony roads</a> · <a class="link" href="uses/petrol-pump-paver-blocks/">Petrol pumps</a> · <a class="link" href="uses/factory-yard-paver-blocks/">Factory &amp; warehouse yards</a> · <a class="link" href="uses/">All uses</a></p>
   </div></section>
 
   <!-- MODE DESKS -->
@@ -175,13 +246,12 @@
           <input type="range" id="baRange" min="0" max="100" value="50" aria-label="Compare before and after">
         </div>
         <div>
-          <div class="label" style="margin-bottom:6px">How your driveway gets laid</div>
+          <div class="label" style="margin-bottom:6px" data-i18n="before.h">Before you order</div>
           <ol class="steps">
-            <li><div><b>Dig and level</b><p>Soft soil comes out and the ground is shaped to slope gently away from the house.</p></div></li>
-            <li><div><b>Build the base</b><p>Crushed stone is spread and compacted in layers. This is what carries the weight.</p></div></li>
-            <li><div><b>Spread the sand bed</b><p>About 30 mm of sharp sand, screeded flat, gives every block an even seat.</p></div></li>
-            <li><div><b>Lay and cut</b><p>Blocks go down in your pattern, with the border laid first and cut pieces at the edges.</p></div></li>
-            <li><div><b>Vibrate and fill joints</b><p>A plate compactor beds the blocks and fine sand is brushed into every joint to lock them.</p></div></li>
+            <li><div><b data-i18n="before.1t">Measure the area</b><p data-i18n="before.1">Length times width in feet gives your square feet.</p><a class="link" href="tools/paver-calculator/" data-i18n="before.1l">Count the blocks</a></div></li>
+            <li><div><b data-i18n="before.2t">Pick the thickness</b><p data-i18n="before.2">60 mm suits paths and patios. Where a car parks every day, go for 80 mm.</p><a class="link" href="guides/60mm-vs-80mm-vs-100mm-paver-blocks/" data-i18n="before.2l">Compare thicknesses</a></div></li>
+            <li><div><b data-i18n="before.3t">Know your soil</b><p data-i18n="before.3">Black cotton soil swells in the monsoon, so the base under the blocks needs more work.</p><a class="link" href="guides/paving-black-cotton-soil-monsoon/" data-i18n="before.3l">Read about black soil</a></div></li>
+            <li><div><b data-i18n="before.4t">Plan the laying</b><p data-i18n="before.4">Supply and laying are separate costs. Know the steps before you hire a team.</p><a class="link" href="guides/how-to-lay-paver-blocks/" data-i18n="before.4l">See the laying steps</a></div></li>
           </ol>
           <p class="note" style="margin-top:12px">A home driveway usually takes a few days to lay, depending on its size, the base work and the weather. The before and after pictures are computer-generated.</p>
         </div>
@@ -218,14 +288,15 @@
         <div>
           <div class="label" style="margin-bottom:6px">Grade by traffic, from IS 15658:2006</div>
           <div class="tbl"><table class="spec"><thead><tr><th>Grade</th><th>Traffic</th><th>Typical use</th><th>Minimum thickness</th></tr></thead><tbody>
-            <tr><td class="mono">M30</td><td>Non-traffic</td><td>Gardens, paths, patios, domestic drives</td><td class="mono">50 mm</td></tr>
-            <tr><td class="mono">M35</td><td>Light</td><td>Car parks, housing colonies, residential roads</td><td class="mono">60 mm</td></tr>
-            <tr><td class="mono">M40</td><td>Medium</td><td>City streets, small market roads</td><td class="mono">80 mm</td></tr>
-            <tr><td class="mono">M50</td><td>Heavy</td><td>Bus terminals, industrial complexes, service stations</td><td class="mono">100 mm</td></tr>
-            <tr><td class="mono">M55</td><td>Very heavy</td><td>Container terminals, ports</td><td class="mono">120 mm</td></tr>
+            <tr><td>M30</td><td>Non-traffic</td><td>Gardens, paths, patios, domestic drives</td><td>50 mm</td></tr>
+            <tr><td>M35</td><td>Light</td><td>Car parks, housing colonies, residential roads</td><td>60 mm</td></tr>
+            <tr><td>M40</td><td>Medium</td><td>City streets, small market roads</td><td>80 mm</td></tr>
+            <tr><td>M50</td><td>Heavy</td><td>Bus terminals, industrial complexes, service stations</td><td>100 mm</td></tr>
+            <tr><td>M55</td><td>Very heavy</td><td>Container terminals, ports</td><td>120 mm</td></tr>
           </tbody></table></div>
           <p class="note" style="margin-top:8px">A summary of the 2006 edition, for your drawings. It is not a list of what we stock. The standard was revised in 2021, so check the current edition. Ask us which test reports are available for the grade you are specifying.</p>
-          <div class="label" style="margin:26px 0 6px">Block dimensions</div>
+          <div class="label" style="margin:26px 0 6px">Block dimensions and spec sheets</div>
+          <p class="note" style="margin-bottom:8px">Tap a product for its printable A4 specification sheet.</p>
           <div class="tbl"><table class="spec"><thead><tr><th>Product</th><th>Size</th><th>Thickness</th><th>Per sq ft</th></tr></thead><tbody id="dimRows"></tbody></table></div>
         </div>
         <div>
@@ -243,18 +314,6 @@
     </div>
   </div></section>
 
-  <!-- PROCESS -->
-  <section style="padding-top:0"><div class="wrap">
-    <div class="head"><div><div class="label">How paver blocks are made</div><h2 data-i18n="process.h2">From mix to your site</h2></div></div>
-    <div class="process" role="region" aria-label="How paver blocks are made" tabindex="0">
-      <div><span class="n">01</span><h3>Batch</h3><p>Cement, stone dust, grit and pigment are weighed and mixed.</p></div>
-      <div><span class="n">02</span><h3>Press</h3><p>Vibration and pressure pack the mix tight into steel moulds.</p></div>
-      <div><span class="n">03</span><h3>Cure</h3><p>Blocks are kept moist for days while the concrete gains strength.</p></div>
-      <div><span class="n">04</span><h3>Check</h3><p>IS 15658 sets the tests for size, strength and water absorption. Ask us which reports are available.</p></div>
-      <div><span class="n">05</span><h3>Dispatch</h3><p>Cured blocks are counted, stacked and loaded on a truck for your site.</p></div>
-    </div>
-  </div></section>
-
   <!-- QUOTE WIZARD -->
   <section id="quote" style="background:var(--soft);border-top:1px solid var(--line)"><div class="wrap">
     <div class="head"><div><div class="label" data-i18n="quote.eyebrow">Send enquiry</div><h2 data-i18n="quote.h2">Your enquiry in five steps</h2><p data-i18n="quote.lead">Takes about a minute. Your answers open in WhatsApp as a message to our sales team, and you press send.</p></div></div>
@@ -268,7 +327,7 @@
         </div>
         <div class="q-pane" data-step="1" hidden>
           <h3>How big is it?</h3>
-          <div style="display:grid;gap:14px;margin-top:16px;max-width:520px">
+          <div class="q-grid" style="max-width:520px">
             <label for="qArea" style="display:grid;gap:6px;font-weight:500">Area in sq ft<input id="qArea" type="number" min="1" inputmode="numeric" placeholder="e.g. 2,500"></label>
             <div class="chips" id="qAreaChips"></div>
             <div class="note">Don’t know the area? Enter length and width in feet:</div>
@@ -278,26 +337,29 @@
         </div>
         <div class="q-pane" data-step="2" hidden>
           <h3>Which block and colour?</h3>
-          <div style="display:grid;gap:16px;margin-top:16px;max-width:620px">
+          <div class="q-grid" style="max-width:620px">
             <p class="note" id="qRecNote"></p>
             <div><div class="label" style="margin-bottom:6px">Block</div><div class="chips" id="qProduct"></div></div>
             <div><div class="label" style="margin-bottom:6px">Colour</div><div class="dots" id="qColour"></div></div>
             <div><div class="label" style="margin-bottom:6px">Thickness</div><div class="seg" id="qThick" role="group" aria-label="Thickness"></div></div>
             <p class="note" id="qStudioNote" hidden></p>
+            <label class="tickbox" for="qKerb"><input type="checkbox" id="qKerb"><span>I also need kerb stones</span></label>
           </div>
         </div>
         <div class="q-pane" data-step="3" hidden>
           <h3>Where and when?</h3>
-          <div style="display:grid;gap:16px;margin-top:16px;max-width:520px">
+          <div class="q-grid" style="max-width:520px">
             <label for="qCity" style="display:grid;gap:6px;font-weight:500">Delivery to<select id="qCity"></select></label>
+            <label for="qTown" id="qTownRow" class="q-town" hidden>Which town or area?<input id="qTown" maxlength="80" autocomplete="address-level2"></label>
             <div><div class="label" style="margin-bottom:6px">When do you need it?</div><div class="chips" id="qWhen"></div></div>
           </div>
         </div>
         <div class="q-pane" data-step="4" hidden>
           <h3>Check and send</h3>
           <div class="summary num" id="qSummary" style="margin-top:16px"></div>
-          <div class="row2" style="margin-top:4px">
-            <label for="qName" style="display:grid;gap:6px;font-weight:500;flex:1;min-width:200px">Your name (optional)<input id="qName" autocomplete="name"></label>
+          <div class="q-pair">
+            <label for="qName">Your name (optional)<input id="qName" autocomplete="name"></label>
+            <label for="qNote">Anything else? (optional)<input id="qNote" maxlength="300" placeholder="Dates, finish, samples…"></label>
           </div>
           <p class="note">Tapping send opens WhatsApp with your enquiry typed in. Nothing is sent until you press send there.</p>
         </div>
@@ -312,11 +374,11 @@
   <!-- VISIT -->
   <section id="visit"><div class="wrap">
     <div class="exp">
-      <figure class="exp-photo"><img src="assets/img/stock/factory-pallets.webp" alt="Stock photo of grey concrete paver blocks stacked on pallets" loading="lazy" width="1200" height="900"><figcaption>Stock photo of blocks on pallets. Not our factory.</figcaption></figure>
+      <figure class="exp-photo"><img src="assets/img/real/samples-shelf.webp" srcset="assets/img/real/samples-shelf-700.webp 700w, assets/img/real/samples-shelf.webp 1400w" sizes="(max-width: 860px) 100vw, 640px" alt="Hexagon, cosmic, zig-zag and rectangular paver blocks on a display shelf" loading="lazy" width="1400" height="782"><figcaption data-i18n="visit.cap">Sample blocks on display. Our photo, 2019.</figcaption></figure>
       <div>
         <div class="label">Where to find us</div>
         <h2 style="font-size:clamp(2.1rem,4.4vw,3.4rem);margin-top:8px" data-i18n="visit.h2">See the blocks before you choose</h2>
-        <p style="color:var(--muted);margin-top:12px">Meet us at the MP Nagar sales office in Bhopal, or ask to visit the factory in Mandideep. Send an enquiry first, and we will fix a time and tell you which blocks we can show you.</p>
+        <p style="color:var(--muted)">Meet us at the MP Nagar sales office in Bhopal, or ask to visit the factory in Mandideep. Send an enquiry first, and we will fix a time and tell you which blocks we can show you.</p>
         <div class="places">{{PLACES}}</div>
       </div>
     </div>
@@ -325,12 +387,12 @@
   <!-- FAQ -->
   <section id="faq" style="padding-top:0"><div class="wrap">
     <div class="faq">
-      <div><div class="label">FAQ</div><h2 style="font-size:clamp(2.1rem,4.4vw,3.4rem);margin-top:8px" data-i18n="faq.h2">Common questions</h2><p style="color:var(--muted);margin-top:12px">Still unsure? <a href="contact/">Send us an enquiry</a> and our team will answer it.</p></div>
+      <div><div class="label">FAQ</div><h2 style="font-size:clamp(2.1rem,4.4vw,3.4rem);margin-top:8px" data-i18n="faq.h2">Common questions</h2><p style="color:var(--muted)">Still unsure? <a href="contact/">Send us an enquiry</a> and our team will answer it.</p></div>
       <div id="faqList">{{FAQ}}</div>
     </div>
   </div></section>
 
-  <div class="final" id="contact"><div class="wrap">
+  <div class="final" id="contact"><img class="final-bg" src="assets/img/real/stacks-long.webp" srcset="assets/img/real/stacks-long-700.webp 700w, assets/img/real/stacks-long.webp 1400w" sizes="100vw" alt="" loading="lazy" width="1400" height="731"><div class="wrap">
     <div><div class="label">Send enquiry</div><h2 data-i18n="final.h2">Tell us your sq ft and get a quote.</h2></div>
     <div class="phone">
       <a class="btn btn-wa" data-wa="Hello Satyam Pavers, I would like to send an enquiry about paver blocks." href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Send enquiry on WhatsApp</a>
@@ -339,7 +401,6 @@
   </div></div>
 </main>
 <div class="tray" id="tray" hidden><span id="trayTxt">0 selected</span><button type="button" class="btn" id="trayGo">Compare</button><button type="button" class="x" id="trayClear">Clear</button></div>
-<div class="toast" id="toast" role="status" hidden></div>
 
 <dialog class="detail" id="detail" aria-labelledby="dName">
   <button class="d-close" type="button" data-close aria-label="Close">×</button>

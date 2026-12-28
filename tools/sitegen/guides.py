@@ -1,10 +1,11 @@
 """Guide pages: GUIDES and build_guide (English and Hindi)."""
 from .config import HI_SUPPLY_NOTE, SITE_URL, SUPPLY_NOTE, TODAY
-from .util import e, write
+from .util import e, img_size, WA_HELLO, WA_HELLO_HI, write
 from .schema import article_schema, crumbs, faq_schema, ld, ORG_ID, org_schema
-from .shell import enquiry_form, faq_html, footer, head, header
+from .shell import ask_card, closing, enquiry_form, faq_html, footer, head, header
+from .cards import grid, guide_card, GUIDE_CARDS, next_guides
 from .uses import USES
-from .products import P
+from .products import img_label, P
 from .hindi_guides import HI_GUIDES, HI_GUIDES_INDEX
 
 # ---------- guides ----------
@@ -13,17 +14,17 @@ GUIDES = [
        desc="Step-by-step guide to laying interlocking paver blocks: excavation depth, sub-base, sand bed, kerbs, laying pattern, compaction and joint sand.",
        answer="A paver floor lasts when the ground under it is right. Dig to the depth your load needs, build a compacted stone sub-base, spread a thin even sand bed, fix kerbs at the edges, lay the blocks in pattern, compact them and brush sand into the joints.",
        howto=True,
-       steps=[("Mark and dig", "Mark the area with a slope of about 1 in 60 away from the house for drainage. Dig 200–250 mm for footpaths, 300 mm for car driveways and 400 mm or more where trucks drive, and compact the soil."),
-              ("Build the sub-base", "Lay crushed stone (GSB or WMM) in layers of about 100 mm and compact each layer with a plate compactor or roller: 100 mm for walkways, 150 mm for driveways, 250 mm or more for heavy-duty yards."),
+       steps=[("Mark and dig", "Mark the area with a slope of about 1 in 60 away from the house for drainage. Dig 190–240 mm for footpaths, about 300 mm for car driveways and about 380 mm where trucks drive, and compact the soil."),
+              ("Build the sub-base", "Lay crushed stone (GSB or WMM) in layers of about 100 mm and compact each layer with a plate compactor or roller: 100–150 mm in all for garden paths and footpaths, 200 mm for car driveways, 250 mm for buses and trucks, and 300 mm where forklifts run."),
               ("Fix the kerbs", "Set kerb stones on a concrete bed along every open edge before laying. Kerbs stop the blocks from spreading sideways under wheels."),
               ("Spread the sand bed", "Spread 25–30 mm of coarse sharp sand and screed it level. Do not walk on it or compact it before the blocks go down."),
               ("Lay the blocks", "Start from a straight edge or kerb and lay in your chosen pattern, tight against each other, working off the laid blocks. Use herringbone where cars turn. Cut edge pieces with a block cutter."),
-              ("Compact and fill the joints", "Run a plate compactor over the blocks two or three times, brush dry fine sand into the joints and compact again until the joints are full. The floor can take foot traffic at once and cars after the joints are filled.")]),
+              ("Compact and fill the joints", "Run a plate compactor over the blocks two or three times, brush dry fine sand into the joints and compact again. Repeat until the joints stay full. You can then walk and drive on the floor.")]),
   dict(slug="guides/paver-block-maintenance", published="2026-11-06", title="Paver Block Maintenance & Cleaning Guide | Satyam Pavers", h1="Paver block care and maintenance",
        desc="How to clean paver blocks, remove oil stains and weeds, refill joints, fix a sunken patch and keep your paving looking new through the monsoon.",
        answer="Paver blocks need little care: sweep regularly, wash once or twice a year, top up joint sand when it washes out, and lift and re-lay any patch that sinks. Unlike a concrete slab, a paver floor can always be repaired block by block.",
        howto=False,
-       steps=[("Regular cleaning", "Sweep weekly and wash with water and a stiff broom. A pressure washer is fine on a low setting held at an angle, then refill any joint sand it removes."),
+       steps=[("Regular cleaning", "Sweep weekly, and when you wash, use water and a stiff broom. A pressure washer is fine on a low setting held at an angle, then refill any joint sand it removes."),
               ("Oil and tyre stains", "Soak fresh oil with sawdust or cement powder, then scrub with detergent and warm water. Older stains respond to a concrete degreaser. Avoid acid cleaners, which etch the surface."),
               ("Weeds and moss", "Pull weeds and refill the joint with dry sand: full joints leave weeds no room. In shady damp spots, scrub moss off with a mild bleach solution and rinse well."),
               ("Joint sand", "Check the joints after every monsoon and brush in fresh dry sand where it has washed out. Full joints keep the blocks locked together."),
@@ -35,44 +36,44 @@ GUIDES = [
        howto=False, enquiry=True,
        steps=[("Thickness", "Thickness moves the price most, because it sets how much concrete goes into each block. 60 mm costs least, then 80 mm, then 100 mm. Buy the thickness your load needs and no more: 60 mm for paths and light driveways, 80 mm for daily cars and colony roads, 100 mm for trucks and forklifts."),
               ("Shape and coverage", "Quotes come per block or per square foot. Always compare per square foot: a zig-zag block covers more ground than a rectangular one, so you need fewer of them (about 2.8 against 4.6 per sq ft)."),
-              ("Colour and finish", "Grey blocks have no added pigment and are usually the lowest-priced. Red, yellow, black and other colours have pigment mixed through the block, which adds to the cost. Decorative faces such as slate, cobble, speckled and anti-skid cost more than plain blocks."),
+              ("Colour and finish", "Grey blocks have no added pigment and are usually the lowest-priced. Red, yellow, black and other colours have pigment mixed into the top layer, which adds to the cost. Decorative faces such as slate, cobble, speckled and anti-skid cost more than plain blocks."),
               ("Quantity", "Larger orders usually cost less per block, because a full truckload spreads the delivery cost over more blocks. Builders paving a whole colony can ask for one quote that covers phased delivery."),
               ("Delivery distance and site access", "Our factory is in Mandideep, about 25 km from Bhopal. Sites in Bhopal, Mandideep and Obedullaganj are the shortest runs; Raisen, Sehore, Vidisha, Narmadapuram and Indore are further. Narrow lanes where a truck cannot reach the site add handling."),
               ("Supply and laying are separate", "The supply price covers the blocks and, if the quote says so, delivery to your site. Laying adds labour, sand, the stone sub-base, kerb stones and compaction, and depends on how much digging your site needs. When you compare quotes, compare supply with supply and laying with laying."),
               ("Watch out for very cheap blocks", "A block much cheaper than the rest may be thinner than stated, cured for too short a time or low in cement. Check the thickness with a tape, look for clean, sharp edges and even colour, and ask which strength grade it is made to."),
               ("Get an exact rate in one message", "Send the area in square feet, the block (or what will drive on it), thickness, colour, site location and when you need it. That is everything we need to quote. Use the enquiry form below or WhatsApp.")],
        faqs=[("What is the price of paver blocks per sq ft in Bhopal?", "It depends on thickness, shape, colour, finish, quantity and site location, so we quote for each order. Send those details and we reply with a quote."),
-             ("Are grey paver blocks cheaper than coloured ones?", "Usually, yes. Grey blocks have no added pigment; red, yellow and black blocks carry the cost of the pigment mixed through them."),
+             ("Are grey paver blocks cheaper than coloured ones?", "Usually, yes. Grey blocks have no added pigment; red, yellow and black blocks carry the cost of the pigment in their top layer."),
              ("Is delivery included in the price?", "Give us the exact site location and ask for delivery to be shown in the quote. Check whether unloading is included too, so you can compare quotes on the same basis."),
              ("Where do your blocks come from?", SUPPLY_NOTE)],
        hi=dict(title="भोपाल में पेवर ब्लॉक का रेट कैसे तय होता है | सत्यम पेवर्स", h1="भोपाल में पेवर ब्लॉक का रेट किन बातों पर तय होता है",
                desc="भोपाल में पेवर ब्लॉक का रेट मोटाई, आकार, रंग, फ़िनिश, मात्रा और डिलीवरी पर निर्भर करता है। कोटेशन की तुलना कैसे करें और एक मैसेज में सही रेट कैसे पाएँ।",
-               answer="भोपाल में पेवर ब्लॉक का रेट छह बातों पर तय होता है: मोटाई, आकार, रंग, सतह की फ़िनिश, मात्रा और साइट की दूरी। बिछाई (लेइंग) का खर्च सप्लाई से अलग होता है। अपना एरिया, ब्लॉक, मोटाई, रंग और साइट की जगह भेजिए, हम कोटेशन के साथ जवाब देंगे।",
-               steps=[("मोटाई", "रेट पर सबसे ज़्यादा असर मोटाई का होता है, क्योंकि इसी से तय होता है कि हर ब्लॉक में कितना कंक्रीट लगेगा। 60 mm सबसे सस्ता, फिर 80 mm, फिर 100 mm। उतनी ही मोटाई लें जितनी ज़रूरत है: पैदल रास्ते और हल्के ड्राइववे के लिए 60 mm, रोज़ की कारों और कॉलोनी की सड़कों के लिए 80 mm, ट्रक और फ़ोर्कलिफ़्ट के लिए 100 mm।"),
+               answer="भोपाल में पेवर ब्लॉक का रेट छह बातों पर तय होता है: मोटाई, आकार, रंग, सतह की फ़िनिश, मात्रा और साइट की दूरी। बिछाई (लेइंग) का ख़र्च सप्लाई से अलग होता है। अपना एरिया, ब्लॉक, मोटाई, रंग और साइट की जगह भेजिए, हम कोटेशन के साथ जवाब देंगे।",
+               steps=[("मोटाई", "रेट पर सबसे ज़्यादा असर मोटाई का होता है, क्योंकि इसी से तय होता है कि हर ब्लॉक में कितना कंक्रीट लगेगा। 60 mm में सबसे कम लगता है, 80 mm में उससे ज़्यादा और 100 mm में सबसे ज़्यादा। उतनी ही मोटाई लें जितनी ज़रूरत है: पैदल रास्ते और हल्के ड्राइववे के लिए 60 mm, रोज़ की कारों और कॉलोनी की सड़कों के लिए 80 mm, ट्रक और फ़ोर्कलिफ़्ट के लिए 100 mm।"),
                       ("आकार और कवरेज", "रेट प्रति ब्लॉक या प्रति वर्ग फ़ुट बताया जाता है। तुलना हमेशा प्रति वर्ग फ़ुट करें: ज़िग-ज़ैग ब्लॉक रेक्टैंगुलर से ज़्यादा जगह ढकता है, इसलिए कम ब्लॉक लगते हैं (लगभग 2.8 बनाम 4.6 प्रति वर्ग फ़ुट)।"),
-                      ("रंग और फ़िनिश", "ग्रे ब्लॉक में अलग से रंग नहीं मिलाया जाता, इसलिए वह आम तौर पर सबसे किफ़ायती होता है। लाल, पीले और काले ब्लॉक में रंग पूरे ब्लॉक में मिला होता है, जिससे क़ीमत बढ़ती है। स्लेट, कोबल, स्पेकल्ड और एंटी-स्किड जैसी डिज़ाइनर सतहें सादे ब्लॉक से महँगी होती हैं।"),
-                      ("मात्रा", "बड़े ऑर्डर पर प्रति ब्लॉक खर्च आम तौर पर कम पड़ता है, क्योंकि पूरे ट्रक में डिलीवरी का खर्च ज़्यादा ब्लॉकों पर बँट जाता है। पूरी कॉलोनी बनाने वाले बिल्डर चरणों में डिलीवरी सहित एक ही कोटेशन माँग सकते हैं।"),
-                      ("दूरी और साइट तक पहुँच", "हमारी फैक्ट्री मंडीदीप में है, भोपाल से लगभग 25 km। भोपाल, मंडीदीप और ओबेदुल्लागंज सबसे पास हैं; रायसेन, सीहोर, विदिशा, नर्मदापुरम और इंदौर दूर हैं। जहाँ ट्रक साइट तक न पहुँच सके, वहाँ ढुलाई का खर्च बढ़ता है।"),
-                      ("सप्लाई और बिछाई अलग हैं", "सप्लाई रेट में ब्लॉक आते हैं, और कोटेशन में लिखा हो तो साइट तक डिलीवरी भी। बिछाई में मज़दूरी, रेत, गिट्टी का बेस, कर्ब स्टोन और कॉम्पैक्शन जुड़ते हैं, जो आपकी साइट की खुदाई पर निर्भर है। कोटेशन मिलाते समय सप्लाई की तुलना सप्लाई से और बिछाई की बिछाई से करें।"),
+                      ("रंग और फ़िनिश", "ग्रे ब्लॉक में अलग से रंग नहीं मिलाया जाता, इसलिए वह आम तौर पर सबसे किफ़ायती होता है। लाल, पीले और काले ब्लॉक की ऊपरी परत में रंग मिलाया जाता है, जिससे क़ीमत बढ़ती है। स्लेट, कोबल, स्पेकल्ड और एंटी-स्किड जैसी डिज़ाइनर सतहें सादे ब्लॉक से महँगी होती हैं।"),
+                      ("मात्रा", "बड़े ऑर्डर पर प्रति ब्लॉक ख़र्च आम तौर पर कम पड़ता है, क्योंकि पूरे ट्रक में डिलीवरी का ख़र्च ज़्यादा ब्लॉकों पर बँट जाता है। पूरी कॉलोनी बनाने वाले बिल्डर चरणों में डिलीवरी सहित एक ही कोटेशन माँग सकते हैं।"),
+                      ("दूरी और साइट तक पहुँच", "हमारी फ़ैक्ट्री मंडीदीप में है, भोपाल से लगभग 25 किमी। भोपाल, मंडीदीप और ओबेदुल्लागंज सबसे पास हैं; रायसेन, सीहोर, विदिशा, नर्मदापुरम और इंदौर दूर हैं। जहाँ ट्रक साइट तक न पहुँच सके, वहाँ ढुलाई का ख़र्च बढ़ता है।"),
+                      ("सप्लाई और बिछाई अलग हैं", "सप्लाई रेट में ब्लॉक आते हैं, और कोटेशन में लिखा हो तो साइट तक डिलीवरी भी। बिछाई में मज़दूरी, रेत, गिट्टी का बेस, कर्ब स्टोन और कॉम्पैक्शन जुड़ते हैं, जो आपकी साइट की खुदाई पर निर्भर हैं। कोटेशन मिलाते समय सप्लाई की तुलना सप्लाई से और बिछाई की बिछाई से करें।"),
                       ("बहुत सस्ते ब्लॉक से सावधान", "जो ब्लॉक बाक़ी से बहुत सस्ता हो, वह बताई गई मोटाई से पतला, कम दिन क्योरिंग वाला या कम सीमेंट वाला हो सकता है। टेप से मोटाई नापें, साफ़ और सीधे किनारे और एक जैसा रंग देखें, और पूछें कि ब्लॉक किस स्ट्रेंथ ग्रेड का है।"),
                       ("एक मैसेज में सही रेट", "एरिया (वर्ग फ़ुट), ब्लॉक (या उस पर क्या चलेगा), मोटाई, रंग, साइट की जगह और कब तक चाहिए — बस इतना भेजिए। नीचे दिया फ़ॉर्म या WhatsApp इस्तेमाल करें।")],
-               faqs=[("भोपाल में पेवर ब्लॉक का रेट प्रति वर्ग फ़ुट क्या है?", "रेट मोटाई, आकार, रंग, फ़िनिश, मात्रा और साइट की जगह पर निर्भर है, इसलिए हम हर ऑर्डर के लिए अलग रेट देते हैं। ये जानकारी भेजिए, हम कोटेशन के साथ जवाब देंगे।"),
-                     ("क्या ग्रे पेवर ब्लॉक रंगीन ब्लॉक से सस्ते होते हैं?", "आम तौर पर हाँ। ग्रे ब्लॉक में अलग से रंग नहीं मिलाया जाता; लाल, पीले और काले ब्लॉक में रंग का खर्च जुड़ता है।"),
-                     ("क्या डिलीवरी रेट में शामिल है?", "साइट की सही जगह बताइए और कोटेशन में डिलीवरी अलग से दिखाने को कहिए। यह भी देखिए कि माल उतारने का खर्च शामिल है या नहीं, ताकि आप कोटेशन की बराबर तुलना कर सकें।"),
+               faqs=[("भोपाल में पेवर ब्लॉक का रेट प्रति वर्ग फ़ुट क्या है?", "रेट मोटाई, आकार, रंग, फ़िनिश, मात्रा और साइट की जगह पर निर्भर है, इसलिए हम हर ऑर्डर के लिए अलग रेट देते हैं। यह जानकारी भेजिए, हम कोटेशन के साथ जवाब देंगे।"),
+                     ("क्या ग्रे पेवर ब्लॉक रंगीन ब्लॉक से सस्ते होते हैं?", "आम तौर पर हाँ। ग्रे ब्लॉक में अलग से रंग नहीं मिलाया जाता; लाल, पीले और काले ब्लॉक में रंग का ख़र्च जुड़ता है।"),
+                     ("क्या डिलीवरी रेट में शामिल है?", "साइट की सही जगह बताइए और कोटेशन में डिलीवरी अलग से दिखाने को कहिए। यह भी देखिए कि माल उतारने का ख़र्च शामिल है या नहीं, ताकि आप कोटेशन की बराबर तुलना कर सकें।"),
                      ("आपके ब्लॉक कहाँ से आते हैं?", HI_SUPPLY_NOTE)])),
   dict(slug="guides/60mm-vs-80mm-vs-100mm-paver-blocks", published="2026-11-12", title="60 vs 80 vs 100 mm Paver Blocks: Which to Use? | Satyam Pavers", h1="60 mm vs 80 mm vs 100 mm paver blocks",
        desc="Which paver block thickness do you need? 60 mm for paths and light driveways, 80 mm for cars and colony roads, 100 mm for trucks and forklifts, plus base depth.",
        answer="Use 60 mm paver blocks for footpaths, gardens, terraces and home driveways with light car use; 80 mm for daily cars, SUVs, colony roads and car parks; and 100 mm for buses, trucks, petrol pumps, factory yards and forklifts. The stone base under the block matters as much as its thickness.",
        howto=False,
        table=("Thickness at a glance", ["Thickness", "Use it for", "Strength grade", "Stone sub-base", "Dig depth (approx.)"],
-              [["60 mm", "Footpaths, gardens, terraces, two-wheelers, light home driveways", "M30–M35", "100–150 mm", "190–240 mm"],
+              [["60 mm", "Footpaths, gardens, terraces, two-wheelers; also a home driveway with an occasional car, on a 200 mm base", "M30–M35", "100–150 mm", "190–240 mm"],
                ["80 mm", "Daily cars and SUVs, colony roads, car parks", "M35–M40", "200 mm", "about 310 mm"],
                ["100 mm", "Buses, trucks, petrol pumps, factory roads", "M40–M50", "250 mm", "about 380 mm"],
                ["100 mm, M50", "Forklifts, loading bays, heavy factory yards", "M50", "300 mm", "about 430 mm"]]),
        steps=[("Why thicker blocks carry more", "A thicker block is stiffer and locks deeper into its neighbours, so a wheel load spreads over a wider area of base instead of pushing single blocks down. That is why ruts show first on thin blocks under heavy wheels."),
               ("The base matters as much", "An 80 mm block on a poor base sinks sooner than a 60 mm block on a well-compacted one. Build the stone sub-base in compacted layers and fix kerbs at the edges; a thicker block will not rescue a weak base."),
               ("When to step up a size", "Go one thickness up if delivery trucks, water tankers or construction vehicles will use the floor even now and then, or where cars turn sharply in one spot, such as at a gate."),
-              ("Which shapes come in which thickness", "Zig-zag, I-shape and rectangular blocks come in 60, 80 and 100 mm. Square, Combo 5, diamond and cosmic blocks come in 60 and 80 mm. Decorative finishes such as slate, speckled and hexagon tiles are made for foot traffic.")],
+              ("Which shapes come in which thickness", "Zig-zag, I-shape and rectangular blocks come in 60, 80 and 100 mm. Square, Combo 5 and diamond blocks come in 60 and 80 mm, and cosmic blocks in 60 mm. Decorative finishes such as slate, speckled and hexagon tiles are made for foot traffic.")],
        faqs=[("Is 60 mm paver block enough for cars?", "For a home driveway with light, slow car use on a good base, yes. For daily cars, SUVs or colony roads, use 80 mm."),
              ("Which thickness for a petrol pump or truck yard?", "100 mm, grade M40–M50, on a 250 mm compacted stone base. Use M50 on a 300 mm base where forklifts run. Container yards and ports need thicker, higher-grade blocks and an engineer's pavement design.")]),
   dict(slug="guides/paver-blocks-vs-tiles-vs-concrete-driveway", published="2026-11-12", title="Paver Blocks vs Concrete vs Tiles for a Driveway | Satyam Pavers", h1="Paver blocks vs concrete vs tiles for a driveway",
@@ -459,7 +460,7 @@ GUIDES += [
        steps=[("Size and thickness", "Measure ten blocks from different stacks with a tape or a vernier gauge. Length, width and thickness should be the same from block to block and match what was quoted. Uneven blocks leave rocking joints and an uneven floor."),
               ("Sharp edges and clean faces", "The arrises, which are the edges and corners, should be clean and sharp, with no chipped corners or crumbling. The face should be even, without honeycombed holes or loose, dusty grains."),
               ("Cracks and the ring test", "Look for hairline cracks across the face. Tap a block with a hammer or against another block: a sound block rings with a clear note, while a dull thud can point to a crack or a weak mix."),
-              ("Colour consistency", "Look at blocks from several stacks in daylight. Pigmented blocks should be an even shade through the block, not paint on top. Slight differences between batches are normal, so order the blocks for one floor together and mix blocks from several stacks as you lay."),
+              ("Colour consistency", "Look at blocks from several stacks in daylight. The colour should be part of the concrete, not paint on top: the side of a block shows how deep the coloured layer goes. Slight differences between batches are normal, so order the blocks for one floor together and mix blocks from several stacks as you lay."),
               ("Weight and density", "Blocks of the same size should feel the same weight in your hand. A block that feels light for its size may be low in cement or poorly compacted."),
               ("Curing", "Ask how long the blocks were cured. Fresh blocks that are not fully cured are weaker and chip easily when handled. Blocks should be stacked and cured before they leave the yard, not delivered straight from the machine."),
               ("Ask for a test report", "IS 15658 is the Indian standard for precast concrete blocks for paving, and it sets grades and test methods for strength and water absorption. Ask the maker for a test report for the grade and thickness you are ordering, and check that it names the product and the date."),
@@ -477,23 +478,24 @@ GUIDES += [
        faqs=[("How can I check the thickness of paver blocks?", "Measure several blocks from different stacks with a tape or vernier gauge. The thickness should match what was quoted and be the same from block to block."),
              ("How can I tell if a paver block is cracked?", "Look for hairline cracks on the face and tap the block: a sound block rings, while a dull thud can mean a crack or a weak mix."),
              ("What is IS 15658?", "It is the Indian standard for precast concrete blocks for paving. It sets grades and test methods, including strength and water absorption."),
-             ("Should paver colour be the same in every block?", "It should be even through each block. Slight shade differences between batches are normal, so order the whole quantity together and mix blocks from several stacks as you lay.")]),
+             ("Should paver colour be the same in every block?", "It should be even across the face of each block. Slight shade differences between batches are normal, so order the whole quantity together and mix blocks from several stacks as you lay.")]),
 
   dict(slug="guides/choosing-paver-block-colours", published=NEW_PUBLISHED,
        title="Choosing Paver Block Colours: Grey, Red, Yellow | Satyam Pavers", h1="Choosing paver block colours",
        desc="How to pick paver block colours: grey, red, yellow, orange, black and beige by range, sun, heat and dirt, plus coloured bands for parking and campus markings.",
-       answer="Most of our paver ranges come in grey, red, yellow and orange. Zig-zag, slate finish and anti-skid blocks also come in black, and cobble pavers in beige and black. Lighter colours stay cooler in the sun, darker ones hide dirt, and a second colour laid as bands is a durable way to mark parking bays and campus paths.",
+       answer="Most of our paver ranges come in grey, red, yellow and orange. Zig-zag, slate finish and anti-skid blocks also come in black, cobble pavers in beige and black, and paver tiles in black and brown. Lighter colours stay cooler in the sun, darker ones hide dirt, and a second colour laid as bands is a durable way to mark parking bays and campus paths.",
        howto=False,
        tables=[("Colours by range", ["Range", "Colours"],
                 [["Rectangular, I-shape, square, Combo 5", "Grey, red, yellow, orange"],
                  ["Zig-zag (uni)", "Grey, red, yellow, orange, black"],
-                 ["Diamond, cosmic, hexagon tiles, speckled finish, paver tiles, kerb stones", "Grey, red, yellow, orange"],
+                 ["Diamond, cosmic, hexagon tiles, speckled finish, kerb stones", "Grey, red, yellow, orange"],
                  ["Slate finish, anti-skid", "Grey, red, yellow, orange, black"],
-                 ["Cobble stone", "Grey, red, yellow, orange, beige, black"]],
+                 ["Cobble stone", "Grey, red, yellow, orange, beige, black"],
+                 ["Paver tiles", "Grey, red, yellow, orange, black, brown"]],
                 "Each product page lists its colours. Real blocks vary a little in shade, and a screen cannot show them exactly, so ask to see samples.")],
        sections=[
-         ("Colour runs through the block", [
-           "The pigment is mixed into the concrete, so the colour goes through the block and does not sit on the surface like paint. All concrete pavers lighten a little over years of sun, and washing them once or twice a year keeps them bright."]),
+         ("Colour in the concrete, not on it", [
+           "The pigment is mixed into the concrete, usually in the top layer of the block, so it does not peel off like paint. Under that layer the block is often plain grey: look at the side of a sample to see how deep the colour goes. All concrete pavers lighten a little over years of sun, and washing them once or twice a year keeps them bright."]),
          ("Heat and sun", [
            "As a general rule, lighter surfaces reflect more sunlight and stay cooler underfoot than dark ones. In the hot summers of central India, grey and light yellow are comfortable choices for open courtyards, terraces and play areas where people may walk barefoot. Dark blocks look rich but can get hot in direct sun."]),
          ("Dirt, oil and stains", [
@@ -501,16 +503,16 @@ GUIDES += [
          ("Mixing colours", [
            "One colour across the main floor with a contrasting border or band looks tidy and is simple to lay. Grey with a red or yellow band is a common pairing. Two colours in alternate rows work well with diamond blocks, and the Combo 5 set looks richer in two colours. Keep to two or three colours; more starts to look busy."]),
          ("Markings in parking and on campus", [
-           "Coloured blocks make markings that do not wear off. In a car park, lay bands of red or yellow to separate bays, mark walking lanes or show entry and exit. On a campus, a coloured band can guide pedestrians along a path or mark crossings and edges. Because the colour runs through the block, the marking lasts as long as the floor and needs no repainting. Plan the layout on paper first and order the coloured blocks together with the grey."]),
+           "Coloured blocks make markings that outlast painted lines. In a car park, lay bands of red or yellow to separate bays, mark walking lanes or show entry and exit. On a campus, a coloured band can guide pedestrians along a path or mark crossings and edges. Because the colour is in the concrete, the marking does not peel off and there are no lines to repaint. Plan the layout on paper first and order the coloured blocks together with the grey."]),
          ("Matching a colour with a finish", [
            "Natural-stone looks suit muted colours: slate finish in grey or black, cobble in beige or black. Bright red and yellow suit pattern and play areas. Anti-skid blocks, in grey, red, yellow, orange and black, are a good choice by poolsides and ramps. Check the <a class=\"link\" href=\"{root}guides/paver-block-patterns-herringbone-running-bond-basket-weave/\">patterns guide</a> to match colour with laying pattern."]),
          ("See before you order", [
            "Colours vary a little between batches, so order the full quantity together and keep a few spare blocks. Send an enquiry with your site and use, and we will suggest a colour and tell you which blocks we can show you at the MP Nagar sales office."])],
        rel=dict(products=["zigzag", "rectangular"], use="parking-paver-blocks"),
-       faqs=[("Which paver block colours are available?", "Most ranges come in grey, red, yellow and orange. Zig-zag, slate finish and anti-skid blocks also come in black, and cobble stone pavers in beige and black."),
+       faqs=[("Which paver block colours are available?", "Most ranges come in grey, red, yellow and orange. Zig-zag, slate finish and anti-skid blocks also come in black, cobble stone pavers in beige and black, and paver tiles in black and brown."),
              ("Which colour paver stays coolest in the sun?", "As a general rule, lighter colours such as grey and light yellow stay cooler than dark ones, which can get hot in direct summer sun."),
              ("Which colour hides dirt best?", "Mid-tone grey, red and orange hide everyday dust and tyre marks better than very light colours."),
-             ("Can I mark parking bays with coloured blocks?", "Yes. Lay bands of a second colour, such as red or yellow, between grey blocks. The colour runs through the block, so the marking does not wear off like paint.")]),
+             ("Can I mark parking bays with coloured blocks?", "Yes. Lay bands of a second colour, such as red or yellow, between grey blocks. The colour is in the concrete, so the marking does not peel off like paint.")]),
 ]
 
 # ---------- drawn diagrams (inline SVG, themed by CSS variables) ----------
@@ -663,21 +665,21 @@ def figure_html(name, hi=False):
     label, svg, cap = FIGS[name](hi) if hi else FIGS[name]()
     svg = svg.replace("<svg ", f'<svg class="gd" role="img" aria-label="{e(label)}" style="display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--line)" ', 1)
     svg = svg.replace(">", ">" + FIG_CSS, 1)
-    return f'<figure style="margin:36px 0 0">{svg}<figcaption class="note" style="margin-top:8px">{e(cap)}</figcaption></figure>'
+    return f'<figure class="draw">{svg}<figcaption class="note">{e(cap)}</figcaption></figure>'
 
-def guide_table(t):
+def guide_table(t, n):
     cap, heads, rows = t[:3]
-    note = f'<p class="note" style="margin-top:8px">{e(t[3])}</p>' if len(t) > 3 else ""
+    note = f'<p class="note">{e(t[3])}</p>' if len(t) > 3 else ""
     th = "".join(f'<th scope="col">{e(h)}</th>' for h in heads)
     body = "".join("<tr>" + "".join(f'<th scope="row">{e(c)}</th>' if i == 0 else f"<td>{e(c)}</td>" for i, c in enumerate(r)) + "</tr>" for r in rows)
-    return f'<h2 class="h2" style="margin-top:40px">{e(cap)}</h2><div class="tbl" style="margin-top:14px"><table class="spec"><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>{note}'
+    return f'<h2 id="t{n}">{e(cap)}</h2><div class="tbl"><table class="spec"><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>{note}'
 
 def related_html(g, root):
     """Links every reference guide carries: two products, one use page and the calculator."""
     r = g["rel"]
     use = next(u for u in USES if u["slug"] == r["use"])
     prods = "".join(f'<li><a class="link" href="{root}products/{P(i)["slug"]}/">{e(P(i)["full"])}</a>: {e(P(i)["answer"].split(". ")[0])}.</li>' for i in r["products"])
-    return (f'<h2 class="h2" style="margin-top:48px">Related products and tools</h2><ul style="margin-top:14px;display:grid;gap:10px;padding-left:20px">{prods}'
+    return (f'<h2 id="rel">Products and tools for this</h2><ul class="asklist">{prods}'
             f'<li><a class="link" href="{root}uses/{use["slug"]}/">{e(use["h1"])}</a>: thickness, base depth and block count for this use.</li>'
             f'<li><a class="link" href="{root}tools/paver-calculator/">Paver block calculator</a>: how many blocks your area needs, with 5% wastage.</li></ul>')
 
@@ -691,122 +693,144 @@ def related_html_hi(g, root):
     r = g["rel"]
     use = next(u for u in USES if u["slug"] == r["use"])
     prods = "".join(f'<li><a class="link" href="{hi_href(P(i), root)}">{e(HI_NAMES[i])}</a>: {e(HI_COPY[i]["answer"].split("। ")[0].rstrip("।") + "।")}</li>' for i in r["products"])
-    return (f'<h2 class="h2" style="margin-top:48px">संबंधित उत्पाद और टूल</h2><ul style="margin-top:14px;display:grid;gap:10px;padding-left:20px">{prods}'
+    return (f'<h2 id="rel">इससे जुड़े उत्पाद और टूल</h2><ul class="asklist">{prods}'
             f'<li><a class="link" href="{root}hi/uses/{use["slug"]}/">{e(HI_USES[use["slug"]]["h1"])}</a>: इस उपयोग के लिए मोटाई, बेस की गहराई और ब्लॉक की गिनती।</li>'
             f'<li><a class="link" href="{root}hi/tools/paver-calculator/">पेवर ब्लॉक कैलकुलेटर</a>: आपके एरिया के लिए कितने ब्लॉक चाहिए, 5% कटाई सहित।</li></ul>')
+
+# pictures for the steps of the laying guide (assets/img/build/step-1 to step-6): what each one shows
+STEP_ALT = [("Grass and soft soil dug out to a level bed", "घास और नरम मिट्टी हटाकर बनाई गई समतल सतह"), ("Crushed stone poured into the dug area", "खुदी हुई जगह में डाली जा रही गिट्टी"),
+            ("Kerb stones standing along two edges of the stone base", "गिट्टी के बेस के दो किनारों पर खड़े कर्ब स्टोन"), ("Sand being levelled between the kerbs with a straight edge", "कर्ब के बीच सीधी पट्टी से समतल की जा रही रेत"),
+            ("Grey and red zig-zag blocks being laid on the sand", "रेत पर बिछाए जा रहे ग्रे और लाल ज़िग-ज़ैग ब्लॉक"), ("Dry sand swept into the joints with a broom", "झाड़ू से जोड़ों में भरी जा रही सूखी रेत")]
+TOC = {False: ("In this guide", "Questions"), True: ("इस गाइड में", "सवाल-जवाब")}
 
 def build_guide(g, hi=False):
     root = "../../../" if hi else "../../"
     G = dict(g, **g["hi"]) if hi else g
     url = ("hi/" if hi else "") + g["slug"] + "/"
-    steps = "".join(f'<li><h2 class="h2" style="font-size:1.5rem">{e(h)}</h2><p>{e(t)}</p></li>' for h, t in G.get("steps", []))
-    steps = f'<ol class="guide-steps">{steps}</ol>' if steps else ""
-    sections = "".join(f'<h2 class="h2" style="margin-top:40px">{e(h)}</h2>' + "".join(f'<p style="margin-top:12px;max-width:64ch">{p.replace("{root}", root)}</p>' for p in ps)
-                       for h, ps in G.get("sections", []))
-    faqs = G.get("faqs", [])
-    trail = ([("होम", "hi/"), ("गाइड", "hi/guides/")] if hi else [("Home", ""), ("Guides", "guides/")]) + [(G["h1"], url)]
-    graph = [org_schema(), crumbs(trail),
-             article_schema(G["h1"], G["desc"], "hi-IN" if hi else "en-IN", url, g["published"], TODAY, g.get("image", "assets/img/onsite/society-road.webp"))]
-    if g["howto"]:
-        graph.append({"@type": "HowTo", "name": G["h1"], "description": G["answer"], "step": [{"@type": "HowToStep", "position": i + 1, "name": h, "text": t} for i, (h, t) in enumerate(G["steps"])]})
-    if faqs: graph.append(faq_schema(faqs))
+    card = GUIDE_CARDS[g["slug"]]
+    pic = card.get("top") or card["img"]
+    w, h = img_size(f"assets/img/{pic}.webp")
+    pos = f' style="object-position:{card["at"]}"' if card.get("at") and not card.get("top") else ""
+    toc = []                                                   # (anchor, heading) for the list at the side
+    def step(i, head_, text):
+        toc.append((f"s{i}", head_))
+        if not g["howto"]: return f'<li id="s{i}"><h2>{e(head_)}</h2><p>{e(text)}</p></li>'
+        src, alt = f"assets/img/build/step-{i}.webp", STEP_ALT[i - 1][hi]
+        return (f'<li id="s{i}"><img src="{root}{src}" alt="{e(alt)}" width="900" height="675" loading="lazy"><div><h2>{e(head_)}</h2><p>{e(text)}</p></div></li>')
     src = g["hi"] if hi else g
     tables = ([src["table"]] if src.get("table") else []) + src.get("tables", [])
-    table = "".join(guide_table(t) for t in tables)
+    toc += [(f"t{i}", t[0]) for i, t in enumerate(tables, 1)]
+    table = "".join(guide_table(t, i) for i, t in enumerate(tables, 1))
+    steps = "".join(step(i, a, t) for i, (a, t) in enumerate(G.get("steps", []), 1))
+    if steps:
+        made = "" if not g["howto"] else f'<p class="note">{"कंप्यूटर से बने चित्र।" if hi else "Computer-generated pictures."}</p>'
+        steps = f'<ol class="guide-steps{" pics" if g["howto"] else ""}">{steps}</ol>{made}'
+    sections = ""
+    for i, (a, ps) in enumerate(G.get("sections", []), 1):
+        toc.append((f"p{i}", a))
+        sections += f'<h2 id="p{i}">{e(a)}</h2>' + "".join(f'<p>{p.replace("{root}", root)}</p>' for p in ps)
+    faqs = G.get("faqs", [])
+    if faqs: toc.append(("faq", TOC[hi][1]))
+    trail = ([("होम", "hi/"), ("गाइड", "hi/guides/")] if hi else [("Home", ""), ("Guides", "guides/")]) + [(G["h1"], url)]
+    graph = [org_schema(), crumbs(trail),
+             article_schema(G["h1"], G["desc"], "hi-IN" if hi else "en-IN", url, g["published"], TODAY, f"assets/img/{pic}.webp")]
+    if g["howto"]:
+        graph.append({"@type": "HowTo", "name": G["h1"], "description": G["answer"], "step": [{"@type": "HowToStep", "position": i, "name": a, "text": t, "url": f"{SITE_URL}{url}#s{i}", "image": f"{SITE_URL}assets/img/build/step-{i}.webp"} for i, (a, t) in enumerate(G["steps"], 1)]})
+    if faqs: graph.append(faq_schema(faqs))
     fig = figure_html(g["fig"], hi) if g.get("fig") and (not hi or g["fig"] == "grades") else ""
-    faq = f'<h2 class="h2" style="margin-top:48px">{"सवाल-जवाब" if hi else "Questions"}</h2><div class="faq" style="margin-top:16px;display:block">{faq_html(faqs)}</div>' if faqs else ""
+    faq = f'<h2 id="faq">{TOC[hi][1]}</h2><div class="faq one">{faq_html(faqs)}</div>' if faqs else ""
     rel = (related_html_hi(g, root) if hi else related_html(g, root)) if g.get("rel") else ""
-    others = " · ".join(f'<a class="link" href="{root}{x["slug"]}/">{e(x["h1"])}</a>' for x in GUIDES if x is not g)
-    if hi:
-        others_hi = " · ".join(f'<a class="link" href="{root}hi/{x["slug"]}/">{e(x["hi"]["h1"])}</a>' for x in GUIDES if x is not g and x.get("hi"))
-        more = (f'<p style="margin-top:32px">और गाइड: {others_hi} · <a class="link" href="{root}hi/guides/">सभी गाइड</a></p>'
-                f'<p style="margin-top:12px">और पढ़ें: <a class="link" href="{root}hi/">भोपाल में पेवर ब्लॉक</a> · <a class="link" href="{root}hi/products/">सभी ब्लॉक</a> · <a class="link" href="{root}hi/uses/">उपयोग के हिसाब से</a> · <a class="link" href="{root}{g["slug"]}/" lang="en">Read in English</a></p>')
-    else:
-        uses = " · ".join(f'<a class="link" href="{root}uses/{u["slug"]}/">{e(u["short"])}</a>' for u in USES)
-        more = (f'<p style="margin-top:32px">Not sure which thickness you need? See the <a class="link" href="{root}#load">load guide</a>.</p><p style="margin-top:12px">Pavers by use: {uses}</p>'
-                f'<p style="margin-top:12px">More guides: {others} · <a class="link" href="{root}guides/">All guides</a></p>')
-    tail = (f'<div style="margin-top:40px" id="enquiry">{enquiry_form(root, hi=hi)}</div>' if g.get("enquiry") else
-            f'<div class="row2" style="margin-top:24px"><a class="btn btn-primary" href="{root}hi/contact/">पूछताछ भेजें</a><a class="link" href="{root}hi/products/">सभी 14 रेंज देखें</a></div>' if hi else
-            f'<div class="row2" style="margin-top:24px"><a class="btn btn-primary" href="{root}contact/">Send enquiry</a><a class="link" href="{root}products/">See all 14 ranges</a></div>')
+    form = f'<div style="margin-top:56px" id="enquiry">{enquiry_form(root, hi=hi)}</div>' if g.get("enquiry") else ""
+    side = "".join(f'<li><a href="#{a}">{e(t)}</a></li>' for a, t in toc)
+    en = f'<a class="link" href="{root}{g["slug"]}/" lang="en">Read in English</a>' if hi else ""
     crumb_nav = (f'<a href="{root}hi/">होम</a> / <a href="{root}hi/guides/">गाइड</a>' if hi else f'<a href="{root}">Home</a> / <a href="{root}guides/">Guides</a>')
-    main = f'''<main id="main"><section><div class="wrap" style="max-width:820px">
+    band = (closing(root, "साइट पर काम शुरू करना है?", "एरिया, उस पर चलने वाली गाड़ियाँ और साइट की जगह भेजिए। हम ब्लॉक, मोटाई और रेट के साथ जवाब देंगे।", WA_HELLO_HI, hi=True) if hi else
+            closing(root, "Have a site to pave?", "Send the area, the traffic and where the site is. We reply with a block, a thickness and a quote.", WA_HELLO))
+    main = f'''<main id="main"><section><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb">{crumb_nav} / <span>{e(G["h1"])}</span></nav>
-  <div class="label">{"गाइड" if hi else "Guide"}</div>
-  <h1 class="h1">{e(G["h1"])}</h1>
-  <p class="answer">{e(G["answer"])}</p>
-  {fig}
-  {table}
-  {steps}
-  {sections}
-  {faq}
-  {rel}
-  {more}
-  {tail}
-</div></section></main>
+  <div class="prod title-first g-head">
+    <figure class="gal wide"><img src="{root}assets/img/{pic}.webp" alt="" width="{w}" height="{h}" fetchpriority="high"{pos}><figcaption>{img_label(pic, hi)}</figcaption></figure>
+    <div class="prod-info">
+      <div class="label">{"गाइड" if hi else "Guide"}</div>
+      <h1 class="h1">{e(G["h1"])}</h1>
+      <p class="answer">{e(G["answer"])}</p>
+      {f'<div class="row2">{en}</div>' if en else ""}
+    </div>
+  </div>
+  <div class="g-body">
+    <div class="g-main">
+      {table}
+      {fig}
+      {steps}
+      {sections}
+      {faq}
+      {rel}
+      {form}
+    </div>
+    <aside class="g-side"><nav class="toc" aria-label="{TOC[hi][0]}"><b>{TOC[hi][0]}</b><ol>{side}</ol></nav>{ask_card(G["h1"], hi=hi)}</aside>
+  </div>
+  <div class="next"><h2 class="h2">{"आगे पढ़ें" if hi else "Read next"}</h2><a class="link" href="{root}{"hi/" if hi else ""}guides/">{"सभी गाइड" if hi else "All guides"}</a></div>
+  {next_guides(g, GUIDES, root, hi)}
+</div></section>
+{band}
+</main>
 '''
-    write(url + "index.html", head(root, url, G["title"], G["desc"], schema=ld(graph), lang="hi" if hi else "en") + header(root) + main + footer(root, hi=hi))
-    # build.py loops over GUIDES; the /guides/ index is written once, after the last guide
-    if not hi and g is GUIDES[-1]: build_guides_index()
+    write(url + "index.html", head(root, url, G["title"], G["desc"], img=f"assets/img/{pic}.webp", schema=ld(graph), lang="hi" if hi else "en") + header(root, hi=hi) + main + footer(root, hi=hi))
 
 GUIDES_INDEX = dict(title="Paver Block Guides: Sizes, Grades and Laying | Satyam Pavers", h1="Paver block guides",
                     desc="Plain guides to paver blocks: sizes and counts, IS 15658 grades, kerb stones, interlocking shapes, black cotton soil, laying, care and what sets the cost.",
-                    answer="Plain-language guides to choosing, laying and looking after concrete paver blocks and kerb stones in central India. Start with the reference guides for sizes, grades and shapes, then use the how-to guides when you are ready to build.")
+                    answer="Plain-language guides to choosing, laying and looking after concrete paver blocks and kerb stones in central India. Building soon? Start with the thickness guide, then the laying guide.")
+
+# the order on the guides page: first what people need when they plan and buy, then the reference guides
+PLAN = ["60mm-vs-80mm-vs-100mm-paver-blocks", "how-to-lay-paver-blocks", "how-many-paver-blocks-do-i-need", "paver-block-price-bhopal",
+        "paver-block-quality-checks-before-buying", "choosing-paver-block-colours", "paver-blocks-vs-tiles-vs-concrete-driveway", "paver-block-maintenance"]
+def split_guides():
+    by = {g["slug"]: g for g in GUIDES}
+    plan = [by["guides/" + s] for s in PLAN]
+    return plan, [g for g in GUIDES if g not in plan]
 
 def build_guides_index():
     root, url, I = "../", "guides/", GUIDES_INDEX
-    def items(gs):
-        return "".join(f'<li style="padding:18px 0;border-top:1px solid var(--line)"><h3 style="margin:0;font-size:1.2rem"><a class="link" href="{root}{g["slug"]}/">{e(g["h1"])}</a></h3>'
-                       f'<p style="margin-top:6px;max-width:64ch">{e(g["answer"].split(". ")[0])}.</p></li>' for g in gs)
-    ref = [g for g in GUIDES if g.get("ref")]
-    how = [g for g in GUIDES if not g.get("ref")]
+    plan, ref = split_guides()
     graph = [org_schema(), crumbs([("Home", ""), ("Guides", url)]),
              {"@type": "CollectionPage", "name": I["h1"], "description": I["desc"], "url": SITE_URL + url, "inLanguage": "en-IN", "publisher": {"@id": ORG_ID},
-              "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": SITE_URL + g["slug"] + "/", "name": g["h1"]} for i, g in enumerate(ref + how)]}}]
-    uses = " · ".join(f'<a class="link" href="{root}uses/{u["slug"]}/">{e(u["short"])}</a>' for u in USES)
-    main = f'''<main id="main"><section><div class="wrap" style="max-width:820px">
+              "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": SITE_URL + g["slug"] + "/", "name": g["h1"]} for i, g in enumerate(plan + ref)]}}]
+    main = f'''<main id="main"><section><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="{root}">Home</a> / <span>Guides</span></nav>
   <div class="label">Guides</div>
   <h1 class="h1">{e(I["h1"])}</h1>
   <p class="answer">{e(I["answer"])}</p>
-  <h2 class="h2" style="margin-top:40px">Reference guides</h2>
-  <ul style="list-style:none;padding:0;margin:14px 0 0">{items(ref)}</ul>
-  <h2 class="h2" style="margin-top:40px">How-to and buying guides</h2>
-  <ul style="list-style:none;padding:0;margin:14px 0 0">{items(how)}</ul>
-  <h2 class="h2" style="margin-top:40px">Tools and products</h2>
-  <p style="margin-top:12px">Work out how many blocks your area needs with the <a class="link" href="{root}tools/paver-calculator/">paver block calculator</a>, or browse <a class="link" href="{root}products/">all 14 product ranges</a>.</p>
-  <p style="margin-top:12px">Pavers by use: {uses}</p>
-  <div class="row2" style="margin-top:24px"><a class="btn btn-primary" href="{root}contact/">Send enquiry</a></div>
-</div></section></main>
+  <h2 class="h2 gap">Planning and buying</h2>
+  {grid([guide_card(g, root) for g in plan], note=False, cls=" four")}
+  <h2 class="h2 gap">Blocks, soil and standards</h2>
+  {grid([guide_card(g, root) for g in ref], cls=" four")}
+  <p class="after">Work out how many blocks your area needs with the <a class="link" href="{root}tools/paver-calculator/">paver block calculator</a>, look up your job on the <a class="link" href="{root}uses/">pages by use</a>, or browse <a class="link" href="{root}products/">all 14 product ranges</a>.</p>
+</div></section>
+{closing(root, "Have a site to pave?", "Send the area, the traffic and where the site is. We reply with a block, a thickness and a quote.", WA_HELLO)}
+</main>
 '''
     write(url + "index.html", head(root, url, I["title"], I["desc"], schema=ld(graph)) + header(root) + main + footer(root))
 
 def build_hi_guides_index():
     root, url, I = "../../", "hi/guides/", HI_GUIDES_INDEX
-    def first(t): return t.split("। ")[0].rstrip("।") + "।"
-    def items(gs):
-        return "".join(f'<li style="padding:18px 0;border-top:1px solid var(--line)"><h3 style="margin:0;font-size:1.2rem"><a class="link" href="{root}hi/{g["slug"]}/">{e(g["hi"]["h1"])}</a></h3>'
-                       f'<p style="margin-top:6px;max-width:64ch">{e(first(g["hi"]["answer"]))}</p></li>' for g in gs)
-    ref = [g for g in GUIDES if g.get("ref") and g.get("hi")]
-    how = [g for g in GUIDES if not g.get("ref") and g.get("hi")]
-    from .hindi_uses import HI_USES
+    plan, ref = split_guides()
     graph = [org_schema(), crumbs([("होम", "hi/"), ("गाइड", url)]),
              {"@type": "CollectionPage", "name": I["h1"], "description": I["desc"], "url": SITE_URL + url, "inLanguage": "hi-IN", "publisher": {"@id": ORG_ID},
-              "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": SITE_URL + "hi/" + g["slug"] + "/", "name": g["hi"]["h1"]} for i, g in enumerate(ref + how)]}}]
-    uses = " · ".join(f'<a class="link" href="{root}hi/uses/{u["slug"]}/">{e(HI_USES[u["slug"]]["short"])}</a>' for u in USES)
-    main = f'''<main id="main"><section><div class="wrap" style="max-width:820px">
+              "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": SITE_URL + "hi/" + g["slug"] + "/", "name": g["hi"]["h1"]} for i, g in enumerate(plan + ref)]}}]
+    main = f'''<main id="main"><section><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="{root}hi/">होम</a> / <span>गाइड</span></nav>
   <div class="label">गाइड</div>
   <h1 class="h1">{e(I["h1"])}</h1>
   <p class="answer">{e(I["answer"])}</p>
-  <h2 class="h2" style="margin-top:40px">रेफ़रेंस गाइड</h2>
-  <ul style="list-style:none;padding:0;margin:14px 0 0">{items(ref)}</ul>
-  <h2 class="h2" style="margin-top:40px">बिछाई और ख़रीदारी की गाइड</h2>
-  <ul style="list-style:none;padding:0;margin:14px 0 0">{items(how)}</ul>
-  <h2 class="h2" style="margin-top:40px">टूल और उत्पाद</h2>
-  <p style="margin-top:12px"><a class="link" href="{root}hi/tools/paver-calculator/">पेवर ब्लॉक कैलकुलेटर</a> से जानिए कि आपके एरिया के लिए कितने ब्लॉक चाहिए, या <a class="link" href="{root}hi/products/">सभी 14 उत्पाद रेंज</a> देखें।</p>
-  <p style="margin-top:12px">उपयोग के हिसाब से: {uses}</p>
-  <p style="margin-top:12px"><a class="link" href="{root}guides/" lang="en">Read in English</a></p>
-  <div class="row2" style="margin-top:24px"><a class="btn btn-primary" href="{root}hi/contact/">पूछताछ भेजें</a></div>
-</div></section></main>
+  <p class="note"><a class="link" href="{root}guides/" lang="en">Read in English</a></p>
+  <h2 class="h2 gap">योजना और ख़रीदारी</h2>
+  {grid([guide_card(g, root, hi=True) for g in plan], hi=True, note=False, cls=" four")}
+  <h2 class="h2 gap">ब्लॉक, मिट्टी और मानक</h2>
+  {grid([guide_card(g, root, hi=True) for g in ref], hi=True, cls=" four")}
+  <p class="after"><a class="link" href="{root}hi/tools/paver-calculator/">पेवर ब्लॉक कैलकुलेटर</a> से जानिए कि आपके एरिया के लिए कितने ब्लॉक चाहिए, <a class="link" href="{root}hi/uses/">उपयोग के पेज</a> पर अपना काम देखिए, या <a class="link" href="{root}hi/products/">सभी 14 रेंज</a> देखिए।</p>
+</div></section>
+{closing(root, "साइट पर काम शुरू करना है?", "एरिया, उस पर चलने वाली गाड़ियाँ और साइट की जगह भेजिए। हम ब्लॉक, मोटाई और रेट के साथ जवाब देंगे।", WA_HELLO_HI, hi=True)}
+</main>
 '''
-    write(url + "index.html", head(root, url, I["title"], I["desc"], schema=ld(graph), lang="hi") + header(root) + main + footer(root, hi=True))
+    write(url + "index.html", head(root, url, I["title"], I["desc"], schema=ld(graph), lang="hi") + header(root, hi=True) + main + footer(root, hi=True))
+

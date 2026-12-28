@@ -1,7 +1,7 @@
 """JSON-LD helpers: Organization, LocalBusiness, breadcrumbs and FAQPage."""
 import json
 from .config import AREAS, BRAND, CONTACT, EMAIL, GEO, GSTIN, HOURS, LEGAL, LOCATIONS, SAME_AS, SITE_URL, YEARS
-from .util import img_size, maps_link
+from .util import img_size, maps_link, map_exact
 
 # ---------- schema ----------
 ORG_ID = SITE_URL + "#organization"
@@ -14,7 +14,7 @@ def loc_schema(l):
             "knowsAbout": ["paver blocks", "interlocking tiles", "kerb stones", "paver tiles"],
             "address": {"@type": "PostalAddress", "streetAddress": l["street"], "addressLocality": l["locality"],
                         "addressRegion": "Madhya Pradesh", "postalCode": l["pin"], "addressCountry": "IN"},
-            "hasMap": maps_link(l), "areaServed": AREAS, **hours_schema(l)}
+            **({"hasMap": maps_link(l)} if map_exact(l) else {}), "areaServed": AREAS, **hours_schema(l)}
     if l["id"] in GEO:
         lat, lon = GEO[l["id"]]
         o["geo"] = {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon}

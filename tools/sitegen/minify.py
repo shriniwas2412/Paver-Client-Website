@@ -1,13 +1,14 @@
 """Minifies the site's scripts and stylesheet with the Python standard library (no Node build chain).
 
-Sources (edit these):        assets/js/core.js, assets/js/home.js, assets/css/site.css
-Outputs (pages load these):  assets/js/core.min.js, assets/js/home.min.js, assets/css/site.min.css
+Sources (edit these):        assets/js/core.js, home.js, home-hi.js, motion.js, assets/css/site.css, home.css
+Outputs (pages load these):  the same names with .min before the extension. home.*, motion.* load on the home page only,
+                             and home-hi.* only there and only for visitors who choose Hindi.
 
 Both minifiers are deliberately conservative. They only remove comments and whitespace; they never rename,
 reorder or rewrite code. The JavaScript minifier keeps every line break that could matter to automatic
 semicolon insertion, and leaves strings, template literals and regular expression literals untouched.
 """
-import re
+import json, re
 
 _ID = re.compile(r"[A-Za-z0-9_$\\]")
 # after one of these keywords a "/" starts a regular expression, not a division
@@ -138,12 +139,20 @@ def minify_css(src):
 
 ASSETS = [("assets/js/core.js", "assets/js/core.min.js", minify_js),
           ("assets/js/home.js", "assets/js/home.min.js", minify_js),
-          ("assets/css/site.css", "assets/css/site.min.css", minify_css)]
+          ("assets/js/home-hi.js", "assets/js/home-hi.min.js", minify_js),
+          ("assets/js/motion.js", "assets/js/motion.min.js", minify_js),
+          ("assets/css/site.css", "assets/css/site.min.css", minify_css),
+          ("assets/css/home.css", "assets/css/home.min.css", minify_css)]
 
 def build_min():
     """Writes the minified assets. Only rewrites an output when its content changes, so file times stay stable."""
     for src, dst, fn in ASSETS:
-        text = fn(open(src, encoding="utf-8").read())
+        text = open(src, encoding="utf-8").read()
+        if src.endswith("home-hi.js"):   # the pages that exist in Hindi, so the home page can link to them
+            from .hindi import HI_PAIRS
+            assert "const PAGES = {};" in text
+            text = text.replace("const PAGES = {};", "const PAGES = " + json.dumps(HI_PAIRS, separators=(",", ":")) + ";")
+        text = fn(text)
         try:
             if open(dst, encoding="utf-8").read() == text: continue
         except FileNotFoundError:

@@ -1,8 +1,9 @@
 """Page shell: <head>, header, footer, product cards, forms, icons and the asset cache-bust hash."""
 from .config import VERIFY
 from .config import addr_line, ANALYTICS, BRAND, CONTACT, EMAIL, GBP_REVIEW_URL, GSTIN, HOURS, LEGAL, LOCATIONS, REVIEWS, SITE_URL, TODAY, YEARS
-from .util import e, maps_link, wa_link, wa_number
-from .products import COLOURS, colours_of, HEX, PRODUCTS, view_of
+from .util import img_size, e, hi_wa_number, maps_link, WA_HELLO, WA_HELLO_HI, wa_link, wa_number, map_words
+import os, re
+from .products import COLOURS, colours_of, FACTORY, PRODUCTS, real_label, view_of
 
 # ---------- asset cache-bust hash ----------
 def _ver():
@@ -10,35 +11,24 @@ def _ver():
     Covers the stylesheet, the scripts and every build source (tools/build.py, then tools/sitegen/*.py sorted by name)."""
     import glob, hashlib
     h = hashlib.md5()
-    for f in ["assets/css/site.css", "assets/js/core.js", "assets/js/home.js", "tools/build.py"] + sorted(glob.glob("tools/sitegen/*.py")): h.update(open(f, "rb").read())
+    for f in ["assets/css/site.css", "assets/css/home.css", "assets/js/core.js", "assets/js/home.js", "assets/js/home-hi.js", "assets/js/motion.js", "tools/build.py"] + sorted(glob.glob("tools/sitegen/*.py")): h.update(open(f, "rb").read())
     return h.hexdigest()[:8]
-from .minify import build_min
-build_min()   # pages load assets/js/*.min.js and assets/css/site.min.css, rewritten from the sources on every build
 VER = _ver()
 
 # ---------- page shell ----------
-# Fonts: each page asks only for the families it uses. Fraunces (serif headings) and Barlow Condensed (labels, buttons)
-# are on every page. Mukta is the Hindi body face: Hindi pages load it in full; English pages load only the glyphs of
-# the Hindi footer link (Google Fonts "text=" subset). IBM Plex Mono is loaded only on the pages that set three or more
-# elements in it (the spec tables); elsewhere .mono falls back to the system monospace.
-HI_FOOTER_LINK = "हिंदी में पढ़ें: भोपाल में पेवर ब्लॉक"
-# further Hindi pages linked from every footer: (path, label). Their glyphs join the Google Fonts subset below.
-HI_FOOTER_PAGES = [("hi/products/", "सभी पेवर ब्लॉक"), ("hi/uses/", "उपयोग के हिसाब से"), ("hi/guides/", "गाइड"), ("hi/tools/paver-calculator/", "कैलकुलेटर"), ("hi/contact/", "संपर्क"),
-                   ("hi/products/kerb-stones/", "कर्ब स्टोन"), ("hi/products/zig-zag-paver-blocks/", "ज़िग-ज़ैग"), ("hi/products/i-shape-paver-blocks/", "आई-शेप"),
-                   ("hi/products/rectangular-paver-blocks/", "रेक्टैंगुलर"), ("hi/guides/paver-block-price-bhopal/", "क़ीमत किस पर निर्भर"), ("hi/guides/interlocking-tiles-vs-paver-blocks/", "इंटरलॉकिंग टाइल्स")]
-MONO_PAGES = {"", "products/", "hi/products/"}
+# Fonts: each page asks only for the families it uses. Fraunces (serif headings) and Barlow Condensed (labels, buttons) are on
+# every page. Hindi pages add Tiro Devanagari Hindi (headings) and Mukta (text). The few Hindi words on English pages (footer links,
+# language button) use the visitor's own Devanagari font.
 _GF = "https://fonts.googleapis.com/css2?"
-def fonts_href(lang="en", mono=False):
+def fonts_href(lang="en"):
     fam = ["Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600", "Barlow+Condensed:wght@500;600;700"]
-    if lang == "hi": fam.append("Mukta:wght@400;500;600;700")
-    if mono: fam.append("IBM+Plex+Mono:wght@400;500")
+    if lang == "hi": fam += ["Tiro+Devanagari+Hindi", "Mukta:wght@400;500;600"]
     return _GF + "&".join("family=" + f for f in fam) + "&display=swap"
-def _hi_subset_href():
-    from urllib.parse import quote
-    return _GF + "family=Mukta:wght@400&text=" + quote("".join(sorted(set(HI_FOOTER_LINK + "हिंदी में" + "".join(l for _, l in HI_FOOTER_PAGES))))) + "&display=swap"
-def font_links(lang="en", mono=False):
-    hrefs = [fonts_href(lang, mono)] + ([_hi_subset_href()] if lang != "hi" else [])
-    return "".join(f'<link rel="stylesheet" href="{e(h)}" media="print" onload="this.media=\'all\'">\n<noscript><link rel="stylesheet" href="{e(h)}"></noscript>\n' for h in hrefs)
+# the home page switches to Hindi in place (home-hi.js), so its script loads these when that happens
+HI_SWITCH_FONTS = _GF + "family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600&display=swap"
+def font_links(lang="en"):
+    h = e(fonts_href(lang))
+    return f'<link rel="stylesheet" href="{h}" media="print" onload="this.media=\'all\'">\n<noscript><link rel="stylesheet" href="{h}"></noscript>\n'
 def verify_tags():
     """Search Console / Bing Webmaster ownership tags, only when codes are set in config.VERIFY."""
     names = {"google": "google-site-verification", "bing": "msvalidate.01"}
@@ -50,9 +40,10 @@ def analytics_tags():
     if not ids: return ""
     import json
     return "<script>window.SP_ANALYTICS=" + json.dumps(ids, separators=(",", ":")).replace("</", "<\\/") + "</script>\n"
-def head(root, path, title, desc, img="assets/img/og-default.jpg", schema="", extra="", lang="en"):
+def head(root, path, title, desc, img=None, schema="", extra="", lang="en"):
     from .hindi import HI_PAIRS  # imported here: hindi.py imports this module
     url = SITE_URL + path
+    img = img or ("assets/img/og-hindi.jpg" if lang == "hi" else "assets/img/og-default.jpg")   # the picture WhatsApp and others show with a shared link
     en_path = next((k for k, v in HI_PAIRS.items() if v == path), path) if lang == "hi" else path
     hi_path = HI_PAIRS.get(en_path)
     alt_attr, alts = "", ""
@@ -62,8 +53,18 @@ def head(root, path, title, desc, img="assets/img/og-default.jpg", schema="", ex
         alt_attr = f' data-alt="{root}{hi_path if lang == "en" else en_path}"'
     import json
     contact_json = json.dumps(dict(CONTACT, email=EMAIL), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    # the pattern studio, paving engine and compare (home.js) and the product data they use (data.js) load only on the home page
-    home_js = f'<script src="{root}assets/js/data.js?v={VER}" defer></script>\n<script src="{root}assets/js/home.min.js?v={VER}" defer></script>\n' if path == "" else ""
+    # home page only: the pattern studio, paving engine and compare (home.js) with their product data (data.js), and the
+    # scroll scene and motion (motion.js, home.css). The class "live" is set before first paint, so the tall scroll scene
+    # never changes the page height later; people who ask for less motion or less data get the still picture instead. If a script
+    # does not arrive or fails (core.js sets window.SP, motion.js window.SP_MOTION), the classes go again and everything shows.
+    home = path == ""
+    home_js = (f'<script src="{root}assets/js/data.js?v={VER}" defer></script>\n<script src="{root}assets/js/home.min.js?v={VER}" defer></script>\n'
+               f'<script src="{root}assets/js/motion.min.js?v={VER}" defer></script>\n') if home else ""
+    # A visitor who chose Hindi before gets it from the start: "hi-wait" hides the English text (home.css) until home.js has swapped it.
+    home_css = (f'<link rel="stylesheet" href="{root}assets/css/home.min.css?v={VER}">\n'
+                f'<script>window.SP_HI_FONTS="{HI_SWITCH_FONTS}";(function(){{var d=document,s,f;try{{if(localStorage.getItem("sp.lang")!=="hi")return}}catch(e){{return}}d.documentElement.classList.add("hi-wait");setTimeout(function(){{d.documentElement.classList.remove("hi-wait")}},1600);'
+                f'f=d.createElement("link");f.rel="stylesheet";f.href=SP_HI_FONTS;d.head.appendChild(f);s=d.createElement("script");s.id="hiJs";s.onerror=function(){{s.remove()}};s.src="{root}assets/js/home-hi.min.js?v={VER}";d.head.appendChild(s)}})()</script>\n'
+                '<script>(function(){var c=navigator.connection||{},d=document.documentElement.classList;d.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!c.saveData&&!/2g/.test(c.effectiveType||""))d.add("live");document.addEventListener("DOMContentLoaded",function(){if(!window.SP)d.remove("js");if(!window.SP_MOTION)d.remove("live")})})()</script>\n') if home else ""
     return f'''<!DOCTYPE html>
 <html lang="{lang}" data-root="{root}"{alt_attr}>
 <head>
@@ -78,7 +79,7 @@ def head(root, path, title, desc, img="assets/img/og-default.jpg", schema="", ex
 <meta name="geo.region" content="IN-MP"><meta name="geo.placename" content="Bhopal">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{BRAND}"><meta property="og:locale" content="{"hi_IN" if lang == "hi" else "en_IN"}">
 <meta property="og:url" content="{url}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
-<meta property="og:image" content="{SITE_URL}{img}"><meta property="og:image:alt" content="{e(title)}">
+<meta property="og:image" content="{SITE_URL}{img}"><meta property="og:image:width" content="{img_size(img)[0]}"><meta property="og:image:height" content="{img_size(img)[1]}"><meta property="og:image:alt" content="{e(title)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{root}assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{root}assets/brand/favicon-32.png" sizes="32x32" type="image/png">
@@ -86,12 +87,12 @@ def head(root, path, title, desc, img="assets/img/og-default.jpg", schema="", ex
 <link rel="manifest" href="{root}site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-{font_links(lang, path in MONO_PAGES)}<link rel="stylesheet" href="{root}assets/css/site.min.css?v={VER}">
-{extra}{schema}{analytics_tags()}
+{font_links(lang)}<link rel="stylesheet" href="{root}assets/css/site.min.css?v={VER}">
+{home_css}{extra}{schema}{analytics_tags()}
 <script>window.SP_CONTACT={contact_json}</script>
 <script src="{root}assets/js/core.min.js?v={VER}" defer></script>
 {home_js}</head>
-<body>
+<body{' class="home"' if home else ''}>
 '''
 
 ICONS = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -102,7 +103,30 @@ ICONS = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true
 </svg>
 '''
 
-def header(root):
+_HI_UI = []
+def _hi_words():
+    """The words the home page uses when it switches to Hindi: HI in core.js (by key) and WORDS in home-hi.js (by English text)."""
+    if not _HI_UI:
+        pair = re.compile(r'"((?:[^"\\]|\\.)+)":\s*"((?:[^"\\]|\\.)*)"')
+        core, home = (open("assets/js/" + f, encoding="utf-8").read() for f in ("core.js", "home-hi.js"))
+        _HI_UI.extend([dict(pair.findall(core[core.index("const HI = {"):core.index("const EN = {")])),
+                       dict(pair.findall(home[home.index("const WORDS = {"):home.index("const ONLY_ATTR")]))])
+    return _HI_UI
+
+def hi_word(text): return _hi_words()[1][text]
+
+def _to_hindi(html, root):
+    """The shared header, menu and bottom bar for a Hindi page: Hindi words, and links to a page's Hindi twin where there is one."""
+    from .hindi import HI_PAIRS
+    keys, words = _hi_words()
+    html = html.replace('aria-label="हिं, switch language to Hindi">हिं<', 'aria-label="EN, switch language to English">EN<').replace('id="langBtn2">हिंदी<', 'id="langBtn2">English<')
+    html = re.sub(r'(data-i18n="([\w.]+)"[^>]*>)[^<]*', lambda m: m[1] + keys.get(m[2], m[0][len(m[1]):]), html)
+    html = re.sub(r'(?<=>)[^<>]*[A-Za-z][^<>]*(?=<)', lambda m: words.get(m[0].strip(), m[0]), html)
+    html = re.sub(r'(?<=aria-label=")[^"]+(?=")', lambda m: words.get(m[0], m[0]), html)
+    return re.sub('href="' + re.escape(root) + r'([^"#?]*)', lambda m: f'href="{root}{HI_PAIRS.get(m[1], m[1])}', html)
+
+def header(root, hi=False):
+    if hi: return _to_hindi(header(root), root)
     from .areas import HUB_SLUG, SERVICE_AREAS  # imported here: areas.py imports this module
     towns = "".join(f'<a href="{root}{a["slug"]}/">{e(a["name"])}</a>' for a in SERVICE_AREAS)
     return ICONS + f'''<a class="skip" href="#main">Skip to content</a>
@@ -134,32 +158,16 @@ def header(root):
 </header>
 '''
 
+# what the footer lists; everything else is one click further, on the "all" pages
+FOOT_PRODUCTS = ["zigzag", "ishape", "rectangular", "square", "tiles", "curved"]
+FOOT_USES = ["paver-blocks-for-driveway", "parking-paver-blocks", "society-road-paver-blocks", "petrol-pump-paver-blocks", "factory-yard-paver-blocks", "footpath-public-works-paver-blocks"]
+FOOT_GUIDES = ["how-to-lay-paver-blocks", "60mm-vs-80mm-vs-100mm-paver-blocks", "how-many-paver-blocks-do-i-need", "paver-block-price-bhopal", "kerb-stone-types"]
+
 def footer(root, hi=False):
-    from .areas import HUB_SLUG, SERVICE_AREAS  # imported here: areas.py imports this module
-    from .guides import GUIDES  # imported here: guides.py imports this module
-    from .uses import USES  # imported here: uses.py imports this module
-    locs = "".join(f'<li><b>{e(l["role"])}:</b> {e(addr_line(l))}</li>' for l in LOCATIONS)
-    prods = "".join(f'<li><a href="{root}products/{p["slug"]}/">{e(p["name"])}</a></li>' for p in PRODUCTS)
-    wa = e(wa_link("Hello Satyam Pavers, I would like to send an enquiry about paver blocks."))
-    area_links = " · ".join(f'<a href="{root}{a["slug"]}/">{a["name"]}</a>' for a in SERVICE_AREAS)
-    use_links = "".join(f'<li><a href="{root}uses/{u["slug"]}/">{e(u["short"])}</a></li>' for u in USES)
-    hi_links = " · ".join(f'<a href="{root}{h}" lang="hi">{l}</a>' for h, l in HI_FOOTER_PAGES)
-    guide_links = "".join(f'<li><a href="{root}{g["slug"]}/">{e(g["h1"])}</a></li>' for g in GUIDES)
-    hours = "".join(f'<li>{e(l["role"])} hours: ' + "; ".join(f'{days[0][:3]}–{days[-1][:3]} {o}–{c}' if len(days) > 1 else f'{days[0][:3]} {o}–{c}' for days, o, c in HOURS[l["id"]]) + '</li>' for l in LOCATIONS if HOURS.get(l["id"]))
-    facts = " ".join(x for x in [f"Making paver blocks since {YEARS}." if YEARS else "", f"GSTIN {e(GSTIN)}." if GSTIN else ""] if x)
-    email = f'<li>Email: <a href="mailto:{e(EMAIL)}">{e(EMAIL)}</a></li>' if EMAIL else ""
-    foot = _footer_hi(root, hours, email, SERVICE_AREAS) if hi else f'''<footer><div class="wrap">
-  <div><b class="foot-brand"><svg width="28" height="28" aria-hidden="true"><use href="#logo"/></svg>{BRAND}</b><p style="margin-top:8px;max-width:30em">Concrete paver blocks, kerb stones and paver tiles for Bhopal and central Madhya Pradesh. Factory in Mandideep, sales office in MP Nagar.</p>
-    <p style="margin-top:14px"><a class="btn btn-primary" href="{root}contact/">Send enquiry</a></p>
-    <p style="margin-top:14px"><a href="{root}hi/" lang="hi">{HI_FOOTER_LINK}</a></p></div>
-  <div><h2>Products</h2><ul class="cols2">{prods}<li><a href="{root}products/">All products →</a></li></ul></div>
-  <div><h2><a href="{root}uses/">Pavers by use</a></h2><ul class="cols2">{use_links}<li><a href="{root}uses/">All uses →</a></li></ul>
-    <h2 style="margin-top:20px"><a href="{root}guides/">Guides</a></h2><ul>{guide_links}<li><a href="{root}guides/">All guides →</a></li></ul></div>
-  <div><h2>Visit us</h2><ul>{locs}{hours}<li><a href="{root}paver-blocks-bhopal/">Paver blocks in Bhopal</a></li><li><a href="{root}paver-blocks-mandideep/">Paver blocks in Mandideep</a></li><li><a href="{root}about/">About Satyam Pavers</a></li><li><a href="{root}contact/">Contact &amp; enquiry</a></li><li><a href="{root}tools/paver-calculator/">Paver block calculator</a></li><li>Delivery: {area_links}</li><li><a href="{root}paver-block-manufacturer-madhya-pradesh/">Supply in Madhya Pradesh</a></li><li class="num">WhatsApp: {wa_number()}</li>{email}</ul>
-    <h2 style="margin-top:20px" lang="hi">हिंदी में</h2><p lang="hi" class="hi-links">{hi_links}</p></div>
-  <div class="legal">{BRAND} is a brand of {e(LEGAL)}, Madhya Pradesh. {facts} Sizes and block counts are typical values; colours of real blocks vary slightly in shade. Page updated {TODAY}.</div>
-</div></footer>'''
-    return foot + f'''
+    from .areas import HUB_SLUG  # imported here: areas.py imports this module
+    foot = _foot(root, hi)
+    wa = e(wa_link(WA_HELLO_HI if hi else WA_HELLO))
+    bar = f'''
 
 <aside aria-label="WhatsApp enquiry"><a class="float-wa" href="{wa}" target="_blank" rel="noopener" aria-label="Send enquiry on WhatsApp"><svg><use href="#wa"/></svg></a></aside>
 <nav class="mbar" aria-label="Quick actions">
@@ -205,65 +213,112 @@ def footer(root, hi=False):
 </body>
 </html>
 '''
+    return foot + (_to_hindi(bar, root) if hi else bar)
 
-HI_TOWNS = {"Obedullaganj": "ओबेदुल्लागंज", "Raisen": "रायसेन", "Narmadapuram": "नर्मदापुरम", "Sehore": "सीहोर", "Vidisha": "विदिशा", "Indore": "इंदौर"}
-EN_FOOTER_PAGES = [("products/", "Products"), ("uses/", "Pavers by use"), ("guides/", "Guides"), ("tools/paver-calculator/", "Calculator"), ("contact/", "Contact"),
-                   ("about/", "About us"), ("paver-blocks-mandideep/", "Factory, Mandideep"), ("paver-block-manufacturer-madhya-pradesh/", "Supply in Madhya Pradesh")]
-def _footer_hi(root, hours, email, areas):
-    """Footer for Hindi pages: same layout as the English footer, Hindi labels, links to the Hindi twins where they exist."""
-    from .guides import GUIDES
-    from .uses import USES
+def _foot(root, hi):
+    """The footer, English or Hindi: who we are, four short lists of links, both addresses and the legal line."""
+    from .cards import GUIDE_CARDS  # imported here: these modules import this one
     from .hindi import HI_LOC, HI_NAMES
     from .hindi_uses import HI_USES
-    locs = "".join(f'<li><b>{HI_LOC[l["id"]]["role"]}:</b> {e(HI_LOC[l["id"]]["addr"].format(pin=l["pin"]))}</li>' for l in LOCATIONS if l["id"] in HI_LOC)
-    prods = "".join(f'<li><a href="{root}hi/products/{p["slug"]}/">{e(HI_NAMES[p["id"]].replace(" पेवर ब्लॉक", ""))}</a></li>' for p in PRODUCTS)
-    use_links = "".join(f'<li><a href="{root}hi/uses/{u["slug"]}/">{e(HI_USES[u["slug"]]["short"])}</a></li>' for u in USES if u["slug"] in HI_USES)
-    guide_links = "".join(f'<li><a href="{root}hi/{g["slug"]}/">{e(g["hi"]["h1"])}</a></li>' for g in GUIDES if g.get("hi"))
-    area_links = " · ".join(f'<a href="{root}hi/{a["slug"]}/">{HI_TOWNS.get(a["name"], e(a["name"]))}</a>' for a in areas)
-    en_links = " · ".join(f'<a href="{root}{h}" hreflang="en">{l}</a>' for h, l in EN_FOOTER_PAGES)
-    hours = hours.replace("<li>", '<li lang="en">')
+    from .uses import USES
+    b = root + ("hi/" if hi else "")
+    li = lambda href, text: f'<li><a href="{href}">{e(text)}</a></li>'
+    short = lambda i: HI_NAMES[i].replace(" पेवर ब्लॉक", "") if hi else next(p["name"] for p in PRODUCTS if p["id"] == i)
+    slug = {p["id"]: p["slug"] for p in PRODUCTS}
+    use = {u["slug"]: (HI_USES[u["slug"]]["short"] if hi else u["short"]) for u in USES}
+    T = (dict(about="भोपाल और आसपास के ज़िलों के लिए कंक्रीट पेवर ब्लॉक, कर्ब स्टोन और पेवर टाइल्स।", send="पूछताछ भेजें", prod="उत्पाद", all_prod=f"सभी {len(PRODUCTS)} रेंज →",
+              use="उपयोग", all_use="सभी उपयोग →", guide="गाइड", all_guide="सभी गाइड →", firm="सत्यम पेवर्स", other='<a href="' + root + 'paver-blocks-bhopal/" data-twin lang="en" hreflang="en">Read in English</a>') if hi else
+         dict(about="Concrete paver blocks, kerb stones and paver tiles for Bhopal and central Madhya Pradesh.", send="Send enquiry", prod="Products", all_prod=f"All {len(PRODUCTS)} ranges →",
+              use="By use", all_use="All uses →", guide="Guides", all_guide="All guides →", firm="Satyam Pavers", other=f'<a href="{root}hi/" data-twin lang="hi" hreflang="hi">हिंदी में पढ़ें</a>'))
+    firm = ([("hi/about/", "हमारे बारे में"), ("hi/", "भोपाल में पेवर ब्लॉक"), ("hi/paver-blocks-mandideep/", "मंडीदीप की फ़ैक्ट्री"), ("hi/paver-block-manufacturer-madhya-pradesh/", "डिलीवरी के शहर"),
+             ("hi/tools/paver-calculator/", "ब्लॉक कैलकुलेटर"), ("hi/contact/", "संपर्क")] if hi else
+            [("about/", "About us"), ("paver-blocks-bhopal/", "Paver blocks in Bhopal"), ("paver-blocks-mandideep/", "Factory in Mandideep"), ("paver-block-manufacturer-madhya-pradesh/", "Delivery areas"),
+             ("tools/paver-calculator/", "Block calculator"), ("contact/", "Contact")])
+    def hours(l):
+        h = HOURS.get(l["id"])
+        return "<br>" + "; ".join(f'{d[0][:3]}–{d[-1][:3]} {o}–{c}' if len(d) > 1 else f'{d[0][:3]} {o}–{c}' for d, o, c in h) if h else ""
+    where = "".join(f'<div><h2>{e(HI_LOC[l["id"]]["role"] if hi else l["role"])}</h2><p>{e(HI_LOC[l["id"]]["addr"].format(pin=l["pin"]) if hi else addr_line(l))}{hours(l)}</p></div>' for l in LOCATIONS)
+    mail = f'<br><a href="mailto:{e(EMAIL)}">{e(EMAIL)}</a>' if EMAIL else ""
+    facts = "" if hi else " ".join(x for x in [f"Making paver blocks since {YEARS}." if YEARS else "", f"GSTIN {e(GSTIN)}." if GSTIN else ""] if x) + " "
+    legal = (f"{BRAND}, {e(LEGAL)} (मध्य प्रदेश) का ब्रांड है। साइज़ और ब्लॉक की गिनती सामान्य मान हैं; असली ब्लॉक के रंग के शेड में हल्का फ़र्क़ हो सकता है। पेज अपडेट: {TODAY}।" if hi else
+             f"{BRAND} is a brand of {e(LEGAL)}, Madhya Pradesh. {facts.lstrip()}Sizes and block counts are typical values; colours of real blocks vary slightly in shade. Page updated {TODAY}.")
     return f'''<footer><div class="wrap">
-  <div><b class="foot-brand"><svg width="28" height="28" aria-hidden="true"><use href="#logo"/></svg>{BRAND}</b><p style="margin-top:8px;max-width:30em">भोपाल और आसपास के मध्य प्रदेश के लिए कंक्रीट पेवर ब्लॉक, कर्ब स्टोन और पेवर टाइल्स। फैक्ट्री मंडीदीप में, बिक्री कार्यालय एमपी नगर में।</p>
-    <p style="margin-top:14px"><a class="btn btn-primary" href="{root}hi/contact/">पूछताछ भेजें</a></p>
-    <p style="margin-top:14px"><a href="{root}paver-blocks-bhopal/" lang="en" hreflang="en">Read in English: Paver blocks in Bhopal</a></p></div>
-  <div><h2>उत्पाद</h2><ul class="cols2">{prods}<li><a href="{root}hi/products/">सभी उत्पाद →</a></li></ul></div>
-  <div><h2><a href="{root}hi/uses/">उपयोग के हिसाब से</a></h2><ul class="cols2">{use_links}<li><a href="{root}hi/uses/">सभी उपयोग →</a></li></ul>
-    <h2 style="margin-top:20px"><a href="{root}hi/guides/">गाइड</a></h2><ul>{guide_links}<li><a href="{root}hi/guides/">सभी गाइड →</a></li></ul></div>
-  <div><h2>हमसे मिलें</h2><ul>{locs}{hours}<li><a href="{root}hi/">भोपाल में पेवर ब्लॉक</a></li><li><a href="{root}hi/paver-blocks-mandideep/">मंडीदीप में पेवर ब्लॉक फैक्ट्री</a></li><li><a href="{root}hi/about/">सत्यम पेवर्स के बारे में</a></li><li><a href="{root}hi/contact/">संपर्क और पूछताछ</a></li><li><a href="{root}hi/tools/paver-calculator/">पेवर ब्लॉक कैलकुलेटर</a></li><li>डिलीवरी: {area_links}</li><li><a href="{root}hi/paver-block-manufacturer-madhya-pradesh/">मध्य प्रदेश में सप्लाई</a></li><li class="num">WhatsApp: {wa_number()}</li>{email}</ul>
-    <h2 style="margin-top:20px" lang="en">In English</h2><p lang="en" class="hi-links">{en_links}</p></div>
-  <div class="legal">{BRAND}, {e(LEGAL)}, मध्य प्रदेश का ब्रांड है। साइज़ और ब्लॉक की गिनती सामान्य मान हैं; असली ब्लॉक के रंग के शेड में हल्का फ़र्क़ हो सकता है। पेज अपडेट: {TODAY}।</div>
+  <div class="foot-who"><b class="foot-brand"><svg width="28" height="28" aria-hidden="true"><use href="#logo"/></svg>{BRAND}</b><p>{T["about"]}</p>
+    <p><a class="btn btn-primary" href="{b}contact/">{T["send"]}</a></p><p>{T["other"]}</p></div>
+  <div><h2>{T["prod"]}</h2><ul>{"".join(li(f"{b}products/{slug[i]}/", short(i)) for i in FOOT_PRODUCTS)}{li(b + "products/", T["all_prod"])}</ul></div>
+  <div><h2>{T["use"]}</h2><ul>{"".join(li(f"{b}uses/{x}/", use[x]) for x in FOOT_USES)}{li(b + "uses/", T["all_use"])}</ul></div>
+  <div><h2>{T["guide"]}</h2><ul>{"".join(li(f"{b}guides/{x}/", GUIDE_CARDS["guides/" + x]["t"][hi]) for x in FOOT_GUIDES)}{li(b + "guides/", T["all_guide"])}</ul></div>
+  <div><h2>{T["firm"]}</h2><ul>{"".join(li(root + h, t) for h, t in firm)}</ul></div>
+  <div class="foot-where">{where}<div><h2>WhatsApp</h2><p class="num">{hi_wa_number() if hi else wa_number()}{mail}</p></div></div>
+  <div class="legal">{legal}</div>
 </div></footer>'''
 
-# ---------- shared blocks ----------
-def srcset_of(src, sizes="(min-width: 1000px) 25vw, (min-width: 600px) 33vw, 50vw"):
-    """srcset/sizes for laid-pattern images, which exist at 400w (-400.webp) and 800w."""
-    if "/laid/" not in src or not src.endswith(".webp"): return ""
-    return f' srcset="{src[:-5]}-400.webp 400w, {src} 800w" sizes="{sizes}"'
+def closing(root, title, text, msg, hi=False):
+    """The dark band at the end of product, use and guide pages: one question and two ways to ask."""
+    label, wa, form = ("पूछताछ भेजें", "WhatsApp पर भेजें", "पूछताछ फ़ॉर्म") if hi else ("Send enquiry", "Send enquiry on WhatsApp", "Enquiry form")
+    return f'''<div class="final"><div class="wrap"><div><div class="label">{label}</div><h2>{e(title)}</h2><p>{e(text)}</p></div>
+  <div class="phone"><a class="btn btn-wa" href="{e(wa_link(msg))}" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>{wa}</a><a class="btn btn-line" href="{root}{"hi/" if hi else ""}contact/">{form}</a></div></div></div>'''
 
+# ---------- shared blocks ----------
+def factory_photos(root, names, hi=False, cls=""):
+    """A grid of our own factory and yard photos (products.FACTORY), each with its year."""
+    figs = ""
+    for n in names:
+        year, en, hin = FACTORY[n]
+        src = f"{root}assets/img/real/{n}.webp"
+        w, h = img_size(src[len(root):])
+        figs += (f'<figure class="pg real"><img src="{src}"{srcset_of(src, "(min-width: 641px) 360px, 100vw")} alt="{e(hin if hi else en)}" loading="lazy" width="{w}" height="{h}">'
+                 f'<figcaption>{e(real_label(year, hin if hi else en, hi))}</figcaption></figure>')
+    return f'<div class="pgs factory{cls}">{figs}</div>'
+
+def srcset_of(src, sizes="(min-width: 1000px) 25vw, (min-width: 600px) 33vw, 50vw"):
+    """srcset/sizes for laid-pattern images, which exist at 400w (-400.webp), 600w (-600.webp) and 800w, and for our own
+    photos, whose smaller copy is named after its width (-600, -700 or -1200)."""
+    if "/real/" in src:
+        rel = src[src.index("assets/"):-5]
+        for w in (600, 700, 1200):
+            if os.path.exists(f"{rel}-{w}.webp"):
+                return f' srcset="{src[:-5]}-{w}.webp {w}w, {src} {img_size(rel + ".webp")[0]}w" sizes="{sizes}"'
+        return ""
+    if "/laid/" not in src or not src.endswith(".webp"): return ""
+    mid = f", {src[:-5]}-600.webp 600w" if os.path.exists(src[src.index("assets/"):-5] + "-600.webp") else ""
+    return f' srcset="{src[:-5]}-400.webp 400w{mid}, {src} 800w" sizes="{sizes}"'
+
+# product cards in the home page carousel; phones get the 600 px copy, which is sharp enough at that size and a third lighter
+REEL_SIZES = "(max-width: 760px) 53vw, (min-width: 2300px) 394px, (min-width: 1800px) 338px, 300px"
 def card(p, root, i=0, interactive=True):
     src, real, cap = view_of(p, p["c"], root, card=True)
     href = f'{root}products/{p["slug"]}/'
     tag = "" if p["size"] == "On request" else f'<span class="tag">{e(p["size"])}</span>'
-    dots = "".join(f'<button type="button" class="dot sm" id="dot-{p["id"]}-{c}" data-p="{p["id"]}" data-c="{c}" aria-label="{COLOURS[c]}" title="{COLOURS[c]}" aria-pressed="{str(c == p["c"]).lower()}" style="background:{HEX[c]}"></button>' for c in colours_of(p)) if interactive else ""
+    dots = "".join(f'<button type="button" class="dot sm c-{c}" id="dot-{p["id"]}-{c}" data-p="{p["id"]}" data-c="{c}" aria-label="{COLOURS[c]}" aria-pressed="{str(c == p["c"]).lower()}"></button>' for c in colours_of(p)) if interactive else ""
+    # in the carousel the picture repeats the name link below it, so keyboards and screen readers get only the name
+    hush = ' tabindex="-1" aria-hidden="true"' if interactive else ""
     cmp = f'<button type="button" class="cmp" id="cmp-{p["id"]}" data-cmp="{p["id"]}" aria-pressed="false"><b>✓</b>Compare</button>' if interactive else ""
     return (f'<article class="p" data-uses="{" ".join(p["uses"])}">'
-            f'<a class="ph" href="{href}"><img id="img-{p["id"]}" src="{src}"{srcset_of(src)} alt="{e(cap)}" loading="{"eager" if i < 1 else "lazy"}" width="800" height="1000">{tag}</a>'
-            f'<div class="row"><h3><a href="{href}" style="text-decoration:none">{e(p["name"])}</a></h3><div class="dots">{dots}</div></div>'
+            f'<a class="ph" href="{href}"{hush}><img id="img-{p["id"]}" src="{src}"{srcset_of(src, REEL_SIZES) if interactive else srcset_of(src)} alt="{e(cap)}" loading="{"eager" if i < 1 else "lazy"}" width="800" height="1000">{tag}</a>'
+            f'<div class="row"><h3><a href="{href}">{e(p["name"])}</a></h3><div class="dots">{dots}</div></div>'
             f'<div class="sub">{e(p["alt"])} · {e(p["load"])}</div>'
-            f'<div class="actions"><a class="link" href="{href}">Details</a><a class="ask" id="ask-{p["id"]}" href="{e(wa_link("Hello Satyam Pavers, I would like to enquire about " + p["name"] + " (" + COLOURS[p["c"]].lower() + ")."))}" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Enquire</a>{cmp}</div>'
+            f'<div class="actions"><a class="link" href="{href}" aria-label="Details: {e(p["name"])}">Details</a><a class="ask" id="ask-{p["id"]}" aria-label="Enquire about {e(p["name"])}" href="{e(wa_link("Hello Satyam Pavers, I would like to enquire about " + p["name"] + " (" + COLOURS[p["c"]].lower() + ")."))}" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Enquire</a>{cmp}</div>'
             '</article>')
+
+def products_row(cards, hi=False, top=20):
+    """A row or grid of product cards. The pictures look like photos, so a line under them says that they are not."""
+    note = ("ब्लॉक के चित्र कंप्यूटर से बने हैं। ज़्यादातर प्रोडक्ट पेज पर हमारी अपनी फ़ोटो भी हैं।" if hi else
+            "The block pictures are computer-generated. Most product pages also show our own photos.")
+    gap = f' style="margin-top:{top}px"' if top else ""
+    few = " few" if cards.count("<article") < 4 else ""      # three cards: a row to swipe on phones, not two and a hole
+    return f'<div class="products{few}"{gap}>{cards}</div>\n  <p class="note card-note">{note}</p>'
 
 def faq_html(items, open_first=True):
     return "".join(f'<details{" open" if open_first and i == 0 else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>' for i, (q, a) in enumerate(items))
 
 def place_html(l, root):
     return (f'<div class="place"><div><h3>{e(l["role"])}</h3><p>{e(addr_line(l))}</p></div>'
-            f'<div class="row2"><a class="link" href="{root}{l["slug"]}/">About this location</a><a class="link" href="{maps_link(l)}" target="_blank" rel="noopener">Directions</a></div></div>')
+            f'<div class="row2"><a class="link" href="{root}{l["slug"]}/">About this location</a><a class="link" href="{maps_link(l)}" target="_blank" rel="noopener">{map_words(l)}</a></div></div>')
 
 def enquiry_form(root, product="", city="", message="", hi=False):
     if hi:
         from .hindi import HI_NAMES  # imported here: hindi.py imports this module
-    # option values stay English so the WhatsApp message and form handling are identical on both languages
     opts = "".join(f'<option value="{e(p["full"])}"{" selected" if p["full"] == product else ""}>{e(HI_NAMES[p["id"]] if hi else p["full"])}</option>' for p in PRODUCTS)
     T = (dict(h="पूछताछ भेजें", note="आपकी पूछताछ WhatsApp में लिखी हुई खुलेगी। वहाँ भेजें दबाने तक कुछ नहीं जाता।", name="आपका नाम",
               product="ब्लॉक", unsure="पता नहीं — आप सुझाइए", area="एरिया (लगभग वर्ग फ़ुट)", city="साइट की जगह", ph_city="जैसे कोलार रोड, भोपाल",
@@ -284,11 +339,12 @@ def enquiry_form(root, product="", city="", message="", hi=False):
 
 def ask_card(topic, hi=False):
     """One-tap WhatsApp question for visitors who are not ready to fill in the enquiry form."""
+    msg = f"नमस्ते Satyam Pavers, मुझे {topic} के बारे में कुछ पूछना है।" if hi else f"Hello Satyam Pavers, I have a question about {topic}."
     h, n, b = (("पहले कुछ पूछना है?", "WhatsApp पर लिखिए। साइट की फ़ोटो भेजेंगे तो ब्लॉक सुझाना आसान होगा।", "WhatsApp पर पूछें") if hi else
                ("Have a question first?", "Ask us on WhatsApp. A photo of your site helps us suggest a block.", "Ask on WhatsApp"))
     return f'''<div class="form ask-card">
   <div><div class="label" style="color:var(--ink)">{h}</div><p class="note">{n}</p></div>
-  <div><a class="btn btn-ink" href="{e(wa_link(f"Hello Satyam Pavers, I have a question about {topic}."))}" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>{b}</a></div>
+  <div><a class="btn btn-ink" href="{e(wa_link(msg))}" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>{b}</a></div>
 </div>'''
 
 # trust block: renders only when REVIEWS is filled in (config.py)
